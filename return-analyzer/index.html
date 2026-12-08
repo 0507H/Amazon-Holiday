@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亚马逊退货订单周报分析工具</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- 本地离线库（无需联网即可使用） -->
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/echarts.min.js"></script>
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">退</div>
+      <div>
+        <div class="brand-title">亚马逊退货订单周报分析台</div>
+        <div class="brand-sub" id="fileInfoSubtitle">支持 Excel (.xlsx/.xls) 与 CSV 一键解析、中文翻译、领导视角图表</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+      <button class="btn" id="btnUploadNew" style="display:none">📂 重新上传表格</button>
+      <button class="btn" id="btnDictModal">
+        📖 翻译词典
+        <span class="badge-dot" id="unknownBadge" style="display:none">0</span>
+      </button>
+      <button class="btn btn-success" id="btnExportExcel" style="display:none">⬇️ 导出翻译后 Excel</button>
+      <button class="btn btn-primary" id="btnPrintReport" style="display:none">🖨️ 打印 / 保存 PDF 周报</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 初始上传界面 -->
+    <section class="upload-hero" id="uploadHero">
+      <div class="upload-icon">📊</div>
+      <h2>拖拽退货订单数据表到这里，秒出中文分析周报</h2>
+      <p>完全在本地浏览器运行，数据不上传外部服务器；自动翻译亚马逊退货原因、库存属性、状态与常见买家备注</p>
+      <div class="upload-actions">
+        <button class="btn btn-primary" id="btnSelectFile">📂 选择 Excel / CSV 文件</button>
+        <button class="btn" id="btnLoadSample">✨ 加载示例数据预览效果</button>
+      </div>
+      <div class="upload-tips">
+        支持格式：.xlsx / .xls / .csv（自动识别 UTF-8 与 GBK 编码）｜已精准适配您的 ERP 退货导出字段
+      </div>
+    </section>
+
+    <!-- 看板主体 -->
+    <section class="dashboard" id="dashboard">
+      <!-- 未收录词条提醒 -->
+      <div class="alert-bar" id="unknownAlertBar">
+        <span id="unknownAlertText"></span>
+        <button class="btn btn-sm" id="btnFixUnknown">立即补充中文翻译</button>
+      </div>
+
+      <!-- 领导视角摘要 -->
+      <div class="summary-banner">
+        <div class="summary-header">
+          <div class="summary-title">💡 本期退货分析核心结论（管理层摘要）</div>
+          <div class="summary-meta" id="summaryDateRange">统计周期：-</div>
+        </div>
+        <div class="summary-text" id="summaryText">正在生成分析结论...</div>
+        <div class="summary-actions" id="summaryActions">
+          <button class="btn-banner" id="btnJumpProductIssues">🎯 排查「产品与描述」高频 SKU (<span id="bannerProductSkuCount">0</span> 个)</button>
+          <button class="btn-banner" id="btnJumpUnsellable">💥 排查「不可售/货损」SKU (<span id="bannerUnsellableSkuCount">0</span> 个)</button>
+        </div>
+      </div>
+
+      <!-- 多维筛选栏 -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label>开始日期（市场时区）</label>
+          <input type="date" id="filterStartDate" />
+        </div>
+        <div class="filter-group">
+          <label>结束日期（市场时区）</label>
+          <input type="date" id="filterEndDate" />
+        </div>
+        <div class="filter-group">
+          <label>店铺 / 站点</label>
+          <select id="filterStore"><option value="">全部店铺</option></select>
+        </div>
+        <div class="filter-group">
+          <label>品类</label>
+          <select id="filterCategory"><option value="">全部品类</option></select>
+        </div>
+        <div class="filter-group">
+          <label>商品运营级别</label>
+          <select id="filterLevel"><option value="">全部级别</option></select>
+        </div>
+        <div class="filter-group">
+          <label>责任归类</label>
+          <select id="filterReasonCat"><option value="">全部归类</option></select>
+        </div>
+        <div class="filter-group">
+          <label>库存属性（货损）</label>
+          <select id="filterDisposition"><option value="">全部属性</option></select>
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn" id="btnResetFilters">↺ 重置筛选</button>
+        </div>
+      </div>
+
+      <!-- 核心 KPI 卡片 -->
+      <div class="kpi-grid">
+        <div class="kpi-card primary">
+          <div class="kpi-label">总退货件数</div>
+          <div class="kpi-value" id="kpiTotalQty">0</div>
+          <div class="kpi-sub" id="kpiTotalOrders">涉及 0 笔订单 / 0 条记录</div>
+        </div>
+        <div class="kpi-card" id="kpiUnsellableCard">
+          <div class="kpi-label">不可售率（直接货损）</div>
+          <div class="kpi-value" id="kpiUnsellableRate">0%</div>
+          <div class="kpi-sub" id="kpiUnsellableCount">不可售 0 件 / 可售 0 件</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-label">产品与描述问题占比</div>
+          <div class="kpi-value" id="kpiProductIssueRate">0%</div>
+          <div class="kpi-sub" id="kpiProductIssueCount">可控优化项 0 件</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">头号退货原因</div>
+          <div class="kpi-value small-text" id="kpiTopReason">-</div>
+          <div class="kpi-sub" id="kpiTopReasonSub">占比 0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">平均订购至退货天数</div>
+          <div class="kpi-value" id="kpiAvgDays">-</div>
+          <div class="kpi-sub" id="kpiAvgDaysSub">中位数 - 天</div>
+        </div>
+      </div>
+
+      <!-- 图表网格 -->
+      <div class="chart-grid">
+        <!-- 图1：退货原因排行（核心重点） -->
+        <div class="card col-8">
+          <div class="card-header">
+            <div>
+              <div class="card-title">1. 买家退货原因排行（已翻译）</div>
+              <div class="card-subtitle">按退货件数降序排列，颜色区分责任归类，点击右上角可保存高清图表</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="reasonChart" data-filename="退货原因排行.png">📷 下载图片</button>
+            </div>
+          </div>
+          <div id="reasonChart" class="chart-box tall"></div>
+        </div>
+
+        <!-- 图2：责任归类占比 -->
+        <div class="card col-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">2. 退货责任归类占比</div>
+              <div class="card-subtitle">区分买家主观与运营可控问题</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="categoryChart" data-filename="退货责任归类.png">📷</button>
+            </div>
+          </div>
+          <div id="categoryChart" class="chart-box tall"></div>
+        </div>
+
+        <!-- 图3：每日退货趋势 -->
+        <div class="card col-8">
+          <div class="card-header">
+            <div>
+              <div class="card-title">3. 每日退货趋势（可售 vs 不可售）</div>
+              <div class="card-subtitle">追踪每日退货波动与异常峰值</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="trendChart" data-filename="每日退货趋势.png">📷 下载图片</button>
+            </div>
+          </div>
+          <div id="trendChart" class="chart-box"></div>
+        </div>
+
+        <!-- 图4：库存属性/货损结构 -->
+        <div class="card col-4">
+          <div class="card-header">
+            <div>
+              <div class="card-title">4. 库存属性（货损结构）</div>
+              <div class="card-subtitle">评估退货商品二次可售比例</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="dispositionChart" data-filename="库存属性货损结构.png">📷</button>
+            </div>
+          </div>
+          <div id="dispositionChart" class="chart-box"></div>
+        </div>
+
+        <!-- 图5：退货重灾区 Top 10（多维切换） -->
+        <div class="card col-7">
+          <div class="card-header">
+            <div>
+              <div class="card-title">5. 退货重灾区 Top 10</div>
+              <div class="card-subtitle">悬停柱条可查看该商品的产品名、级别与头号退货原因</div>
+            </div>
+            <div class="card-tools">
+              <div class="tab-group" id="topDimTabs">
+                <button class="tab-btn active" data-dim="sku">SKU</button>
+                <button class="tab-btn" data-dim="asin">ASIN</button>
+                <button class="tab-btn" data-dim="parentAsin">父ASIN</button>
+                <button class="tab-btn" data-dim="category">品类</button>
+                <button class="tab-btn" data-dim="fc">运营中心</button>
+              </div>
+              <button class="btn btn-sm" data-download-chart="topItemChart" data-filename="退货重灾区Top10.png">📷</button>
+            </div>
+          </div>
+          <div id="topItemChart" class="chart-box"></div>
+        </div>
+
+        <!-- 图6：商品运营级别退货分布 -->
+        <div class="card col-5">
+          <div class="card-header">
+            <div>
+              <div class="card-title">6. 商品运营级别退货分布</div>
+              <div class="card-subtitle">监控 A 级核心主力款退货风险</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="levelChart" data-filename="商品运营级别分布.png">📷</button>
+            </div>
+          </div>
+          <div id="levelChart" class="chart-box"></div>
+        </div>
+
+        <!-- 图7：订购至退货周期分布 -->
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">7. 订购至退货周期分布</div>
+              <div class="card-subtitle">识别“签收即退”与“节后/超期退货”现象</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="cycleChart" data-filename="退货周期分布.png">📷</button>
+            </div>
+          </div>
+          <div id="cycleChart" class="chart-box short"></div>
+        </div>
+
+        <!-- 图8：买家备注高频反馈 -->
+        <div class="card col-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">8. 买家备注高频反馈（已翻译）</div>
+              <div class="card-subtitle">自动拆分并翻译买家填写的具体退货留言</div>
+            </div>
+            <div class="card-tools">
+              <button class="btn btn-sm" data-download-chart="commentChart" data-filename="买家备注高频反馈.png">📷</button>
+            </div>
+          </div>
+          <div id="commentChart" class="chart-box short"></div>
+        </div>
+      </div>
+
+      <!-- 需优先排查 SKU 行动清单（聚合汇总 + 一键批量复制） -->
+      <div class="card action-card" id="actionSkuSection">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎯 需优先排查 SKU 行动清单（聚合汇总 · 一键批量复制）</div>
+            <div class="card-subtitle">按 SKU 自动聚合高频问题商品，勾选后可一键批量复制 ASIN / SKU 直接粘贴到积加 ERP 或亚马逊后台排查</div>
+          </div>
+          <div class="card-tools">
+            <div class="tab-group" id="actionTabGroup">
+              <button class="tab-btn active" data-tab="product">🔴 产品与描述问题</button>
+              <button class="tab-btn" data-tab="unsellable">💥 不可售/货损</button>
+              <button class="tab-btn" data-tab="ab">🚨 A/B级主力</button>
+              <button class="tab-btn" data-tab="all">📋 全部退货SKU</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-toolbar">
+          <div class="action-toolbar-left">
+            <label style="font-size:12px;color:var(--text-sub);display:inline-flex;align-items:center;gap:4px;">
+              仅看问题件数 ≥
+              <select id="actionMinQty" class="mini-select">
+                <option value="1">1 件（全部）</option>
+                <option value="2">2 件（高频）</option>
+                <option value="3">3 件（重灾区）</option>
+                <option value="5">5 件（极高频）</option>
+              </select>
+            </label>
+            <label style="font-size:12px;color:var(--text-sub);display:inline-flex;align-items:center;gap:4px;">
+              复制分隔符：
+              <select id="copySeparator" class="mini-select">
+                <option value="newline">换行（适合贴进 ERP/Excel）</option>
+                <option value="comma">英文逗号 ,（适合后台批量搜）</option>
+                <option value="space">空格</option>
+              </select>
+            </label>
+            <span id="actionSelectedInfo" style="font-size:12px;color:var(--primary);font-weight:600">已选 0 个 SKU</span>
+          </div>
+          <div class="action-toolbar-right">
+            <button class="btn btn-sm btn-primary" id="btnCopyAsins">📋 批量复制 ASIN</button>
+            <button class="btn btn-sm btn-primary" id="btnCopySkus">📋 批量复制 SKU</button>
+            <button class="btn btn-sm btn-success" id="btnExportActionList">⬇️ 导出排查清单 Excel</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;text-align:center"><input type="checkbox" id="actionCheckAll" checked /></th>
+                <th>SKU / ASIN</th>
+                <th>产品名称</th>
+                <th>级别 / 品类</th>
+                <th>命中件数 / 总退货</th>
+                <th>不可售件数</th>
+                <th>主要退货原因（中文）</th>
+                <th>买家反馈摘要</th>
+                <th>建议排查方向</th>
+              </tr>
+            </thead>
+            <tbody id="actionSkuTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 带翻译的明细表 -->
+      <div class="card" id="detailSection">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 退货订单翻译明细表</div>
+            <div class="card-subtitle">展示中英文对照结果，可搜索排查具体订单</div>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <input type="text" class="search-input" id="tableSearch" placeholder="搜索 订单号 / SKU / ASIN / 产品名称 / 退货原因 / 买家备注..." />
+          <div style="font-size:12.5px;color:var(--text-sub)" id="tableCountInfo">共 0 条</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>退货时间</th>
+                <th>SKU / ASIN</th>
+                <th>产品名称</th>
+                <th>级别</th>
+                <th>数量</th>
+                <th>退货原因（中文 / 原码）</th>
+                <th>责任归类</th>
+                <th>库存属性</th>
+                <th>买家备注（翻译）</th>
+                <th>退货周期</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div id="pageInfo">第 1 / 1 页</div>
+          <div class="page-btns">
+            <button class="btn btn-sm" id="btnPrevPage">上一页</button>
+            <button class="btn btn-sm" id="btnNextPage">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 翻译词典管理弹窗 -->
+  <div class="modal-backdrop" id="dictModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:16px">📖 退货原因翻译词典管理</strong>
+          <div style="font-size:12px;color:var(--text-sub)">新增或修改后会自动保存在本地浏览器，并立即刷新所有图表</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseDict">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="dict-add-form">
+          <input type="text" id="dictCodeInput" placeholder="英文代码，如 UNWANTED_ITEM" />
+          <input type="text" id="dictZhInput" placeholder="中文翻译，如 不再需要" />
+          <select id="dictCatInput">
+            <option value="买家主观">买家主观</option>
+            <option value="产品与描述">产品与描述</option>
+            <option value="物流与配送">物流与配送</option>
+            <option value="仓储与发错">仓储与发错</option>
+            <option value="其他">其他</option>
+          </select>
+          <button class="btn btn-primary" id="btnSaveDictItem">保存词条</button>
+        </div>
+        <div class="table-wrap" style="max-height:380px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>英文代码</th>
+                <th>中文翻译</th>
+                <th>责任归类</th>
+                <th>来源</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="dictTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCloseDictBottom">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="dictionaries.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -98,7 +98,7 @@ a{text-decoration:none;color:inherit}
 .focus .t{font-size:13px;font-weight:500;margin-bottom:7px}
 .focus ul{list-style:none;font-size:11.5px;color:#B9CEDD;line-height:1.75}
 .focus li::before{content:"·";margin-right:5px;color:#1BA3B8}
-.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:10px}
+.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:10px}
 .q-item{border:1px solid var(--line2);border-radius:8px;padding:11px 8px;text-align:center;cursor:pointer;transition:border-color .15s}
 .q-item:hover{border-color:#CFDDE6}
 .q-ic{width:30px;height:30px;border-radius:8px;color:#fff;font-size:13px;font-weight:500;
@@ -216,6 +216,7 @@ a{text-decoration:none;color:inherit}
         <div class="row sub-row" data-tool="pic-multi"><span class="tx">批量传图片</span></div>
         <div class="row sub-row" data-tool="ad-generator"><span class="tx">批量传广告</span></div>
         <div class="row sub-row" data-tool="date-fix"><span class="tx">批量改日期</span></div>
+        <div class="row sub-row" data-tool="return-analyzer"><span class="tx">退货订单分析</span></div>
       </div>
 
     </nav>
@@ -272,6 +273,7 @@ a{text-decoration:none;color:inherit}
           <div class="q-item" data-tool="date-fix"><div class="q-ic" style="background:#E08A2E">日</div><div class="q-tx">批量改日期</div></div>
           <div class="q-item" data-tool="tasks"><div class="q-ic" style="background:#1BA3B8">任</div><div class="q-tx">月度任务</div></div>
           <div class="q-item" data-tool="holiday"><div class="q-ic" style="background:#B8423A">季</div><div class="q-tx">季节品跟进</div></div>
+          <div class="q-item" data-tool="return-analyzer"><div class="q-ic" style="background:#2563EB">退</div><div class="q-tx">退货分析</div></div>
         </div>
         <div class="hint" id="dataHint"></div>
       </div>
@@ -286,17 +288,18 @@ a{text-decoration:none;color:inherit}
 <script>
 /* ============ 工具配置：新增工具只改这里 ============ */
 const TOOLS = {
-  'pic-multi':    { file:'pic-multi.html',     title:'批量传图片', group:'工具中心' },
-  'ad-generator': { file:'ad-generator.html',  title:'批量传广告', group:'工具中心' },
-  'date-fix':     { file:'date-fix.html',      title:'批量改日期', group:'工具中心' },
-  'tasks':        { file:'tasks.html',         title:'任务管理',   group:'任务管理' },
-  'holiday':      { file:'fba-dashboard.html', title:'季节品跟进', group:'节日跟进' },
-  'monthly':      { file:'monthly.html',       title:'月度跟进',   group:'月度跟进' }
+  'pic-multi':       { file:'pic-multi.html',             title:'批量传图片',   group:'工具中心' },
+  'ad-generator':    { file:'ad-generator.html',          title:'批量传广告',   group:'工具中心' },
+  'date-fix':        { file:'date-fix.html',              title:'批量改日期',   group:'工具中心' },
+  'return-analyzer': { file:'return-analyzer/index.html', title:'退货订单分析', group:'工具中心' },
+  'tasks':           { file:'tasks.html',                 title:'任务管理',     group:'任务管理' },
+  'holiday':         { file:'fba-dashboard.html',         title:'季节品跟进',   group:'节日跟进' },
+  'monthly':         { file:'monthly.html',               title:'月度跟进',     group:'月度跟进' }
 };
 const TASK_KEY = 'lfh_tasks_v1';
 const DAY = 86400000;
 /* 构建版本：每次改完工具页 +1，iframe 带版本号加载，彻底杜绝浏览器拿到旧缓存 */
-const BUILD = '20261123-1815';
+const BUILD = '20261208-1615';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');
