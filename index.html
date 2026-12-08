@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>运营工作台/首页驾驶舱</title>
+<title>脆脆鲨 · 运营工作台</title>
 <link rel="icon" href="logo-trans.png">
 <style>
 :root{
   --navy:#0E3A57; --navy-2:#15496B; --teal:#1BA3B8; --coral:#B8423A; --amber:#E08A2E;
   --bg:#F2F7FA; --card:#FFFFFF; --line:#E3E8ED; --line2:#EEF1F4;
   --t1:#12212E; --t2:#64748B; --t3:#8797A6;
-  --tint-blue:#E7F3F7; --tint-red:#FBEDEA; --tint-amber:#FCF2E2;
-  --r:9px;
+  --r:10px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -20,115 +19,76 @@ a{text-decoration:none;color:inherit}
 .app{display:flex;min-height:100vh}
 
 /* ---------- 侧边栏 ---------- */
-.side{width:200px;flex:none;background:var(--navy);color:#E8F0F6;display:flex;flex-direction:column;
+.side{width:204px;flex:none;background:var(--navy);color:#E8F0F6;display:flex;flex-direction:column;
   position:sticky;top:0;height:100vh;padding:16px 0 14px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 16px 16px;border-bottom:1px solid rgba(255,255,255,.10)}
-.brand img{width:40px;height:40px;flex:none;object-fit:contain}
-.brand .nm{font-size:14px;font-weight:500;letter-spacing:.3px;color:#fff}
+.brand img{width:38px;height:38px;flex:none;object-fit:contain}
+.brand .nm{font-size:14.5px;font-weight:600;letter-spacing:.3px;color:#fff}
 .brand .sub{font-size:11px;color:#8FB0C8;margin-top:1px}
-.nav{padding:10px 6px 10px 10px;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
-.nav::-webkit-scrollbar{width:5px}
-.nav::-webkit-scrollbar-track{background:transparent}
-.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px}
-.nav::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28)}
+.nav{padding:10px 8px 10px 10px;flex:1;overflow:auto;scrollbar-width:thin}
 .nav .lbl{font-size:11px;color:#8FB0C8;letter-spacing:.6px;padding:8px 8px 4px}
-.nav .row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:6px;color:#D8E6F0;
+.nav .row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;color:#D8E6F0;
   font-size:12.5px;cursor:pointer;border-left:3px solid transparent;transition:background .15s,color .15s;margin-bottom:2px}
 .nav .row:hover{background:rgba(255,255,255,.06);color:#fff}
 .nav .row.on{background:rgba(27,163,184,.20);border-left-color:var(--teal);color:#fff}
 .nav .row svg{flex:none;stroke:currentColor}
-.nav .row .badge{margin-left:auto;font-size:10px;color:#8FAFC4;border:1px solid rgba(255,255,255,.18);
-  border-radius:9px;padding:0 6px;line-height:16px}
-.nav .sub-row{padding-left:30px;font-size:11.5px;height:auto;padding-top:4px;padding-bottom:4px}
+.nav .sub-row{padding-left:30px;font-size:12px;padding-top:5px;padding-bottom:5px}
 .nav .lbl2{font-size:11px;color:#8FB0C8;padding:6px 8px 2px 16px}
 .nav .caret{margin-left:auto;transition:transform .15s;font-size:9px;color:#8FAFC4}
 .nav .caret.closed{transform:rotate(-90deg)}
 .nav .items.closed{display:none}
-.side .stat{margin:8px 12px 0;background:rgba(255,255,255,.07);border-radius:8px;padding:9px 11px;
-  font-size:11.5px;color:#B7CFE0;line-height:1.65}
-.side .stat b{color:#fff;font-weight:500}
+.side .stat{margin:8px 12px 0;background:rgba(255,255,255,.06);border-radius:8px;padding:9px 11px;
+  font-size:11px;color:#94A3B8;line-height:1.6}
 
 /* ---------- 主区 ---------- */
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{height:44px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;
-  align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:20}
+.topbar{height:52px;flex:none;background:var(--card);border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
 .crumb{font-size:12.5px;color:var(--t2)}
-.crumb .cur{color:var(--navy);font-weight:500}
-.crumb .sep{color:#C2CCD6;margin:0 6px}
-.topbar .right{display:flex;align-items:center;gap:10px}
-.topbar .date{font-size:12px;color:#7B8B99}
-.btn{font-size:12px;padding:4px 10px;border-radius:5px;border:1px solid #D7DEE5;background:#fff;color:#33475B;cursor:pointer}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn:hover{opacity:.9}
+.crumb .cur{color:var(--t1);font-weight:600}
+.crumb .sep{color:var(--t3);margin:0 6px}
+.topbar .right{display:flex;align-items:center;gap:12px}
+.topbar .date{font-size:12px;color:var(--t3)}
+.btn{font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--t1);cursor:pointer;outline:none}
+.btn:hover{border-color:var(--teal)}
 
-.dash{padding:16px 20px 22px;flex:1;min-height:0;overflow:auto}
-.dateline{font-size:12.5px;color:var(--t2);margin-bottom:12px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.kpi{border-radius:var(--r);padding:12px 14px;background:var(--tint-blue)}
-.kpi .k{font-size:11.5px;color:#5C7183}
-.kpi .v{font-size:22px;font-weight:500;margin-top:3px;color:var(--navy);line-height:1.25}
-.kpi .v small{font-size:13px;font-weight:400;color:#6E8A99}
-.kpi.red{background:var(--tint-red)} .kpi.red .v{color:var(--coral)}
-.kpi.amber{background:var(--tint-amber)} .kpi.amber .v{color:#A06A18}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
-.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.card-hd .t{font-size:13px;font-weight:500}
-.card-hd .more{font-size:11.5px;color:var(--teal);cursor:pointer}
-.grid-2{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:10px}
-.todo{display:flex;align-items:center;gap:9px;padding:10px 0;border-top:1px solid var(--line2)}
-.todo:first-child{border-top:none;padding-top:0}
-.box{width:13px;height:13px;border:1.4px solid #C6CFD8;border-radius:3px;flex:none;cursor:pointer}
-.box.done{background:var(--teal);border-color:var(--teal);position:relative}
-.box.done::after{content:"";position:absolute;left:3px;top:1px;width:4px;height:7px;border:1.5px solid #fff;
-  border-top:0;border-left:0;transform:rotate(42deg)}
-.todo .nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.todo.done .nm{color:#9AA9B6;text-decoration:line-through}
-.tag{font-size:11px;padding:1.5px 6px;border-radius:3px;flex:none;white-space:nowrap}
-.tag.red{background:var(--tint-red);color:var(--coral)}
-.tag.amber{background:var(--tint-amber);color:#A06A18}
-.tag.teal{background:var(--tint-blue);color:#1B93A6}
-.todo .meta{margin-left:auto;font-size:11px;color:var(--t3);flex:none}
-.empty{font-size:12px;color:var(--t3);padding:16px 0;text-align:center}
-.bar{height:5px;border-radius:3px;background:#E3E8ED;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--teal)}
-.rate{display:flex;align-items:baseline;gap:6px;margin:9px 0 8px}
-.rate b{font-size:21px;font-weight:500;color:var(--navy)}
-.rate span{font-size:11px;color:var(--t3)}
-.focus{background:var(--navy);border-radius:var(--r);padding:13px 15px;color:#E8F0F6;flex:1}
-.focus .t{font-size:13px;font-weight:500;margin-bottom:7px}
-.focus ul{list-style:none;font-size:11.5px;color:#B9CEDD;line-height:1.75}
-.focus li::before{content:"·";margin-right:5px;color:#1BA3B8}
-.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:10px}
-.q-item{border:1px solid var(--line2);border-radius:8px;padding:11px 8px;text-align:center;cursor:pointer;transition:border-color .15s}
-.q-item:hover{border-color:#CFDDE6}
-.q-ic{width:30px;height:30px;border-radius:8px;color:#fff;font-size:13px;font-weight:500;
-  display:flex;align-items:center;justify-content:center;margin:0 auto 7px}
-.q-tx{font-size:11.5px;color:#33475B}
-.hint{font-size:11px;color:var(--t3);text-align:right;margin-top:8px}
+/* ---------- 首页驾驶舱 ---------- */
+.dash{padding:24px;flex:1;min-height:0;overflow:auto}
+.welcome-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 24px;margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.welcome-card h2{font-size:18px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.welcome-card p{font-size:12.5px;color:var(--t2)}
+.welcome-pill{font-size:12px;color:var(--t2);background:var(--bg);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+
+.sec-title{font-size:13px;font-weight:600;color:var(--t2);margin:18px 0 10px;letter-spacing:.3px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tool-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;cursor:pointer;
+  transition:all .16s ease;display:flex;flex-direction:column;gap:10px}
+.tool-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,23,42,.06)}
+.tool-card-top{display:flex;align-items:center;gap:12px}
+.tool-ic{width:38px;height:38px;border-radius:9px;color:#fff;font-size:15px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.tool-name{font-size:14.5px;font-weight:600;color:var(--t1)}
+.tool-cat{font-size:11px;color:var(--t3);margin-top:1px}
+.tool-desc{font-size:12px;color:var(--t2);line-height:1.6}
 
 .frame-wrap{flex:1;min-height:0;display:none;overflow:hidden}
 .frame-wrap.on{display:block}
 #frameScaler{width:100%;height:100%;transform-origin:0 0}
-.frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
 .hidden{display:none}
 
-@media (max-width:960px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .grid-2{grid-template-columns:1fr}
-  .quick{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media (max-width:720px){
   .side{width:58px}
   .brand{justify-content:center;padding:0 0 14px}
-  .brand>div,.nav .lbl,.nav .row span.tx,.nav .row .badge,.nav .row .caret,.side .stat{display:none}
+  .brand>div,.nav .lbl,.nav .row span.tx,.nav .row .caret,.side .stat{display:none}
   .nav .row{justify-content:center;padding:9px 0;border-left:0}
-  .nav .row.on{background:rgba(27,163,184,.22)}
   .nav .sub-row{padding-left:0}
   .nav .items.closed{display:block}
 }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261208-1725">
-<script src="theme-sync.js?v=20261208-1725"></script>
+<link rel="stylesheet" href="theme.css?v=20261208-1740">
+<script src="theme-sync.js?v=20261208-1740"></script>
 </head>
 <body>
 <div class="app">
@@ -147,41 +107,6 @@ a{text-decoration:none;color:inherit}
       <div class="row on" data-home>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
         <span class="tx">首页驾驶舱</span>
-      </div>
-
-      <div class="row" id="grpTasks">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 9.5h8M8 14h5"/></svg>
-        <span class="tx">任务管理</span>
-        <span class="caret" id="caretTasks">▼</span>
-      </div>
-      <div class="items" id="tasksItems">
-        <div class="row sub-row" data-tool="tasks" data-sub="today"><span class="tx">今日</span></div>
-        <div class="row sub-row" data-tool="tasks" data-sub="month"><span class="tx">本月全量</span></div>
-        <div class="row sub-row" data-tool="tasks" data-sub="report"><span class="tx">报告</span></div>
-        <div class="row sub-row" data-tool="tasks" data-sub="data"><span class="tx">数据</span></div>
-      </div>
-
-      <div class="row" id="grpMonthly">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-        <span class="tx">月度跟进</span>
-        <span class="caret" id="caretMonthly">▼</span>
-      </div>
-      <div class="items" id="monthlyItems">
-        <div class="row sub-row" data-tool="monthly" data-sub="ov"><span class="tx">01 总览驾驶舱</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="gap"><span class="tx">02 目标与差异</span></div>
-        <div class="lbl2">03 经营下钻</div>
-        <div class="row sub-row" data-tool="monthly" data-sub="st"><span class="tx">店铺对比</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="cat"><span class="tx">品类主题</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="pt"><span class="tx">父体</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="sku"><span class="tx">单品分层</span></div>
-        <div class="lbl2">04 专题监控</div>
-        <div class="row sub-row" data-tool="monthly" data-sub="tf"><span class="tx">流量转化</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="adw"><span class="tx">广告</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="inv"><span class="tx">库存</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="rc"><span class="tx">价格与售后</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="act"><span class="tx">05 行动跟进</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="rep"><span class="tx">06 日/周/月报</span></div>
-        <div class="row sub-row" data-tool="monthly" data-sub="data"><span class="tx">07 数据管理</span></div>
       </div>
 
       <div class="row" id="grpHoliday">
@@ -220,10 +145,9 @@ a{text-decoration:none;color:inherit}
         <div class="row sub-row" data-tool="date-fix"><span class="tx">批量改日期</span></div>
         <div class="row sub-row" data-tool="return-analyzer"><span class="tx">退货分析</span></div>
       </div>
-
     </nav>
 
-    <div class="stat" id="sideStat">本月完成 <b>–</b><br>逾期 <b>–</b> 条待处理</div>
+    <div class="stat">本地浏览器运行<br>数据不上传服务器</div>
   </aside>
 
   <div class="main">
@@ -231,7 +155,7 @@ a{text-decoration:none;color:inherit}
       <div class="crumb" id="crumb">运营工作台 <span class="sep">/</span> <span class="cur">首页驾驶舱</span></div>
       <div class="right">
         <span class="date" id="topDate"></span>
-        <select id="themeSelect" class="btn" title="切换工作台主题皮肤" style="padding:3px 8px;height:28px;">
+        <select id="themeSelect" class="btn" title="切换工作台主题皮肤" style="padding:3px 8px;height:30px;">
           <option value="minimal">✨ 极简白（现代）</option>
           <option value="tech">⚡ 未来科技蓝</option>
           <option value="aurora">🌌 极光紫境</option>
@@ -239,53 +163,77 @@ a{text-decoration:none;color:inherit}
           <option value="apple">🍎 苹果极简</option>
           <option value="ocean">🌊 深海蓝（经典）</option>
         </select>
-        <button class="btn primary" id="btnNew">+ 新建任务</button>
       </div>
     </header>
 
     <section class="dash" id="dash">
-      <div class="dateline" id="dateline"></div>
-
-      <div class="kpis">
-        <div class="kpi"><div class="k">今日任务</div><div class="v" id="kToday">–</div></div>
-        <div class="kpi red"><div class="k">已逾期</div><div class="v" id="kOver">–</div></div>
-        <div class="kpi amber"><div class="k">循环漏卡</div><div class="v" id="kMiss">–</div></div>
-        <div class="kpi"><div class="k">本月完成</div><div class="v" id="kDone">–<small> / –</small></div></div>
+      <div class="welcome-card">
+        <div>
+          <h2>欢迎回到脆脆鲨 · 运营工作台</h2>
+          <p id="dateline">所有工具均在浏览器本地安全运行，点击下方卡片或左侧导航即可直达对应模块。</p>
+        </div>
+        <div class="welcome-pill">已集成 5 个运营工具模块</div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-hd">
-            <div class="t">今日待办</div>
-            <div class="more" id="moreTodo">全部 →</div>
+      <div class="sec-title">工具中心</div>
+      <div class="tool-grid">
+        <div class="tool-card" data-tool="return-analyzer">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#0EA5E9">退</div>
+            <div>
+              <div class="tool-name">退货分析</div>
+              <div class="tool-cat">数据看板 · 中文翻译</div>
+            </div>
           </div>
-          <div id="todoList"></div>
+          <div class="tool-desc">拖拽退货表自动翻译原因、生成领导视角图表，并支持一键批量复制高频问题 SKU / ASIN。</div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="card">
-            <div style="font-size:13px;font-weight:500">任务完成率</div>
-            <div class="rate"><b id="rateVal">–</b><span id="rateSub"></span></div>
-            <div class="bar"><i id="rateBar" style="width:0%"></i></div>
+        <div class="tool-card" data-tool="pic-multi">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#1BA3B8">图</div>
+            <div>
+              <div class="tool-name">批量传图片</div>
+              <div class="tool-cat">商品素材 · 批量打包</div>
+            </div>
           </div>
-          <div class="focus">
-            <div class="t">本周聚焦</div>
-            <ul id="focusList"></ul>
+          <div class="tool-desc">按文件夹名自动分组识别 SKU 图片，一键生成无层级 ZIP 压缩包与 ASIN 对照表。</div>
+        </div>
+
+        <div class="tool-card" data-tool="ad-generator">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#6366F1">广</div>
+            <div>
+              <div class="tool-name">批量传广告</div>
+              <div class="tool-cat">SP / SB / SD 批量生成</div>
+            </div>
           </div>
+          <div class="tool-desc">上传广告输入模板，自动按规则拆分广告组并一键生成亚马逊广告批量上传表格。</div>
+        </div>
+
+        <div class="tool-card" data-tool="date-fix">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#E08A2E">日</div>
+            <div>
+              <div class="tool-name">批量改日期</div>
+              <div class="tool-cat">开售日期 · 批量修改</div>
+            </div>
+          </div>
+          <div class="tool-desc">批量修改 Offering / Merchant Release Date 为指定日期，自动生成后台上传模板。</div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:10px">
-        <div class="card-hd" style="margin-bottom:11px"><div class="t">快捷入口</div></div>
-        <div class="quick">
-          <div class="q-item" data-tool="pic-multi"><div class="q-ic" style="background:#1BA3B8">图</div><div class="q-tx">批量传图片</div></div>
-          <div class="q-item" data-tool="ad-generator"><div class="q-ic" style="background:#0E3A57">广</div><div class="q-tx">批量传广告</div></div>
-          <div class="q-item" data-tool="date-fix"><div class="q-ic" style="background:#E08A2E">日</div><div class="q-tx">批量改日期</div></div>
-          <div class="q-item" data-tool="tasks"><div class="q-ic" style="background:#1BA3B8">任</div><div class="q-tx">月度任务</div></div>
-          <div class="q-item" data-tool="holiday"><div class="q-ic" style="background:#B8423A">季</div><div class="q-tx">季节品跟进</div></div>
-          <div class="q-item" data-tool="return-analyzer"><div class="q-ic" style="background:#1BA3B8">退</div><div class="q-tx">退货分析</div></div>
+      <div class="sec-title">专题跟进</div>
+      <div class="tool-grid">
+        <div class="tool-card" data-tool="holiday" data-sub="dash">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#B8423A">季</div>
+            <div>
+              <div class="tool-name">节日跟进（季节品看板）</div>
+              <div class="tool-cat">库存消耗 · 预警 · 销量预测</div>
+            </div>
+          </div>
+          <div class="tool-desc">全维度追踪季节性产品销售趋势、库存消耗进度、广告效率与异常预警中心。</div>
         </div>
-        <div class="hint" id="dataHint"></div>
       </div>
     </section>
 
@@ -296,213 +244,28 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <script>
-/* ============ 工具配置：新增工具只改这里 ============ */
 const TOOLS = {
-  'pic-multi':       { file:'pic-multi.html',             title:'批量传图片',   group:'工具中心' },
-  'ad-generator':    { file:'ad-generator.html',          title:'批量传广告',   group:'工具中心' },
-  'date-fix':        { file:'date-fix.html',              title:'批量改日期',   group:'工具中心' },
-  'return-analyzer': { file:'return-analyzer/index.html', title:'退货分析',     group:'工具中心' },
-  'tasks':           { file:'tasks.html',                 title:'任务管理',     group:'任务管理' },
-  'holiday':         { file:'fba-dashboard.html',         title:'季节品跟进',   group:'节日跟进' },
-  'monthly':         { file:'monthly.html',               title:'月度跟进',     group:'月度跟进' }
+  'pic-multi':       { file:'pic-multi.html',             title:'批量传图片', group:'工具中心' },
+  'ad-generator':    { file:'ad-generator.html',          title:'批量传广告', group:'工具中心' },
+  'date-fix':        { file:'date-fix.html',              title:'批量改日期', group:'工具中心' },
+  'return-analyzer': { file:'return-analyzer/index.html', title:'退货分析',   group:'工具中心' },
+  'holiday':         { file:'fba-dashboard.html',         title:'季节品跟进', group:'节日跟进' }
 };
-const TASK_KEY = 'lfh_tasks_v1';
-const DAY = 86400000;
-/* 构建版本：每次改完工具页 +1，iframe 带版本号加载，彻底杜绝浏览器拿到旧缓存 */
-const BUILD = '20261208-1725';
+const BUILD = '20261208-1740';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');
 
-/* ============ 日期工具 ============ */
-function dayStart(v){ const d = new Date(v); d.setHours(0,0,0,0); return d.getTime(); }
-function today0(){ return dayStart(new Date()); }
-function fmt(ts){ const d = new Date(ts); return (d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0'); }
-function weekdayCN(d){ return '日一二三四五六'[d.getDay()]; }
-
-/* ============ RRULE：推算循环任务发生日 ============ */
-function parseRRule(rule){
-  const m = {};
-  String(rule||'').split(';').forEach(p => { const kv = p.split('='); if(kv[0]) m[kv[0].toUpperCase()] = kv[1]; });
-  const map = {SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
-  return {
-    freq:(m.FREQ||'').toUpperCase(),
-    interval: Math.max(1, parseInt(m.INTERVAL||'1',10) || 1),
-    byday: (m.BYDAY||'').split(',').filter(Boolean).map(d => map[d.trim().toUpperCase()]).filter(v => v !== undefined)
-  };
-}
-function occurrences(rule, fromTs, toTs){
-  const r = parseRRule(rule), out = [];
-  if(!rule || toTs < fromTs) return out;
-  if(r.freq === 'WEEKLY' && r.byday.length){
-    for(let ts = dayStart(fromTs); ts <= toTs; ts += DAY){
-      if(r.byday.includes(new Date(ts).getDay())) out.push(ts);
-    }
-  } else if(r.freq === 'DAILY'){
-    for(let ts = dayStart(fromTs); ts <= toTs; ts += DAY * r.interval) out.push(ts);
-  }
-  return out;
-}
-
-/* ============ 数据 ============ */
-function loadTasks(){
-  try{
-    const raw = localStorage.getItem(TASK_KEY);
-    if(!raw) return null;
-    const o = JSON.parse(raw);
-    const arr = Array.isArray(o) ? o : (o.tasks || null);
-    return Array.isArray(arr) && arr.length ? arr : null;
-  }catch(e){ return null; }
-}
-
-function demoTasks(){
-  const t = today0();
-  const iso = (d) => new Date(d).toISOString().slice(0,10);
-  return [
-    { id:'d1', title:'SP受众广告*10', group:'AVAN', module:'广告', due:iso(t-6*DAY), rrule:'FREQ=WEEKLY;BYDAY=TU' },
-    { id:'d2', title:'库存盘点', group:'AVAN', module:'库存', due:iso(t), rrule:'FREQ=WEEKLY;BYDAY=TH' },
-    { id:'d3', title:'新品文案*5', group:'AVAN', module:'新品', due:iso(t) },
-    { id:'d4', title:'SB广告*5', group:'AVAN', module:'广告', due:iso(t-4*DAY), rrule:'FREQ=WEEKLY;BYDAY=FR' },
-    { id:'d5', title:'可售滞销排查、调整', group:'AVAN', module:'滞销', due:iso(t+2*DAY), rrule:'FREQ=WEEKLY;BYDAY=TU' },
-    { id:'d6', title:'父体趋势分析、调整策略', group:'AVAN', module:'父体', due:iso(t), rrule:'FREQ=WEEKLY;BYDAY=TH' },
-    { id:'d7', title:'退出品类库存清理', group:'Tivo', module:'库存', due:iso(t-1*DAY) },
-    { id:'d8', title:'过季滞销清理', group:'Take', module:'滞销', due:iso(t+5*DAY) },
-    { id:'d9', title:'新品文案撰写*3', group:'Tivo', module:'新品', due:iso(t+1*DAY) },
-    { id:'d10', title:'结算单核对', group:'AVAN', module:'财务', due:iso(t+3*DAY) }
-  ];
-}
-
-let TASKS = null, IS_DEMO = false;
-
-function statusOf(t, t0){
-  const due = t.due ? dayStart(t.due) : null;
-  if(t.rrule && (t.done_dates || []).includes(isoDay(t0))) return { key:'done', label:'今日已完成', cls:'', due:due };
-  if(t.done) return { key:'done', label:'已完成', cls:'', due:due };
-  if(due === null) return { key:'none', label:'无日期', cls:'', due:null };
-  if(due < t0) return { key:'over', label:'逾期 ' + Math.round((t0-due)/DAY) + ' 天', cls:'red', due:due };
-  if(due === t0) return { key:'today', label:'今天截止', cls:'amber', due:due };
-  const dd = Math.round((due-t0)/DAY);
-  return { key:'later', label: dd === 1 ? '明天' : dd + ' 天后', cls:'teal', due:due };
-}
-function isoDay(ts){ const d = new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-
-function missedCount(t, t0){
-  if(!t.rrule || t.done) return 0;
-  const due = t.due ? dayStart(t.due) : null;
-  if(due === null || due >= t0) return 0;
-  return occurrences(t.rrule, due + DAY, t0 - DAY).length;
-}
-
-function computeMetrics(){
-  const t0 = today0();
-  const month = new Date(t0).getMonth();
-  let over = 0, miss = 0, todayItems = 0, doneMonth = 0, total = 0;
-  TASKS.forEach(t => {
-    total++;
-    const st = statusOf(t, t0);
-    if(t.rrule){
-      const dn = (t.done_dates || []).filter(d => new Date(dayStart(d)).getMonth() === month).length;
-      doneMonth += dn;
-      const todayDone = (t.done_dates || []).includes(isoDay(t0));
-      if(st.key === 'over' && !todayDone) over++;
-      const m = todayDone ? 0 : missedCount(t, t0);
-      miss += m;
-      const isRoutine = !todayDone && occurrences(t.rrule, t0, t0).length > 0;
-      if((st.key === 'over' && !todayDone) || (st.key === 'today' && !todayDone) || m > 0 || isRoutine) todayItems++;
-      return;
-    }
-    if(t.done){
-      const at = t.done_at ? dayStart(t.done_at) : null;
-      if(at === null || new Date(at).getMonth() === month) doneMonth++;
-      return;
-    }
-    if(st.key === 'over') over++;
-    const m = missedCount(t, t0);
-    miss += m;
-    const isRoutine = t.rrule && occurrences(t.rrule, t0, t0).length > 0;
-    if(st.key === 'over' || st.key === 'today' || m > 0 || isRoutine) todayItems++;
-  });
-  return { total, over, miss, todayItems, doneMonth };
-}
-
-function todayList(){
-  const t0 = today0();
-  const rows = [];
-  TASKS.forEach(t => {
-    if(t.done) return;
-    const st = statusOf(t, t0);
-    const m = missedCount(t, t0);
-    const isRoutine = t.rrule && occurrences(t.rrule, t0, t0).length > 0;
-    if(st.key === 'over' || st.key === 'today' || m > 0 || isRoutine){
-      const rank = st.key === 'over' ? 0 : (m > 0 ? 1 : (st.key === 'today' ? 2 : 3));
-      rows.push({ t, st, m, isRoutine, rank, due: st.due || 0 });
-    }
-  });
-  rows.sort((a,b) => a.rank - b.rank || a.due - b.due);
-  return rows;
-}
-
-function routineLabel(rule){
-  if(!rule) return '例行';
-  if(rule.includes('TH')) return '每周四';
-  if(rule.includes('TU')) return '每周二';
-  if(rule.includes('MO')) return '每周一';
-  if(rule.includes('WE')) return '每周三';
-  if(rule.includes('FR')) return '每周五';
-  return '例行';
-}
-
-function render(){
-  const t0 = today0(), now = new Date();
-  const mt = computeMetrics();
-
-  $('topDate').textContent = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  $('dateline').textContent = fmt(t0) + ' 周' + weekdayCN(new Date(t0)) + ' · 今天有 ' + mt.todayItems + ' 条任务待处理，其中 ' + mt.over + ' 条已逾期';
-  $('kToday').textContent = mt.todayItems;
-  $('kOver').textContent = mt.over;
-  $('kMiss').textContent = mt.miss;
-  $('kDone').innerHTML = mt.doneMonth + '<small> / ' + mt.total + '</small>';
-
-  const rate = mt.total ? Math.round(mt.doneMonth / mt.total * 100) : 0;
-  $('rateVal').textContent = rate + '%';
-  $('rateSub').textContent = '· 逾期待消化 ' + mt.over + ' 条';
-  $('rateBar').style.width = Math.max(2, rate) + '%';
-  $('sideStat').innerHTML = '本月完成 <b>' + mt.doneMonth + '/' + mt.total + '</b><br>逾期 <b>' + mt.over + '</b> 条待处理';
-  $('dataHint').textContent = IS_DEMO ? '示例数据 · 任务工作台上线后自动同步' : '数据来自本地任务工作台';
-
-  const rows = todayList().slice(0, 5);
-  const box = $('todoList');
-  if(!rows.length){
-    box.innerHTML = '<div class="empty">今天没有待处理任务</div>';
-  } else {
-    box.innerHTML = rows.map(r => {
-      let tag = '';
-      if(r.m > 0) tag = '<span class="tag red">漏卡 ' + r.m + '</span>';
-      else if(r.st.key === 'over') tag = '<span class="tag red">' + r.st.label + '</span>';
-      else if(r.st.key === 'today') tag = '<span class="tag amber">今天截止</span>';
-      else if(r.isRoutine) tag = '<span class="tag teal">' + routineLabel(r.t.rrule) + '</span>';
-      const meta = [r.t.group, r.t.module].filter(Boolean).join(' · ');
-      return '<div class="todo"><div class="box" data-done="' + r.t.id + '"></div>'
-        + '<div class="nm">' + esc(r.t.title) + '</div>' + tag
-        + '<span class="meta">' + esc(meta) + '</span></div>';
-    }).join('');
-  }
-
-  const f = [];
-  const adOver = TASKS.filter(t => !t.done && t.module === '广告' && statusOf(t, t0).key === 'over').length;
-  const week = TASKS.filter(t => !t.done && t.due && dayStart(t.due) >= t0 && dayStart(t.due) <= t0 + 6*DAY).length;
-  if(adOver) f.push('广告 ' + adOver + ' 条逾期，集中处理');
-  if(mt.miss) f.push('补做循环漏卡 ' + mt.miss + ' 次');
-  if(week) f.push('本周还有 ' + week + ' 条任务到期');
-  if(!f.length) f.push('暂无风险项，保持节奏');
-  $('focusList').innerHTML = f.map(x => '<li>' + x + '</li>').join('');
-}
-
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 }
+function updateClock(){
+  const now = new Date();
+  const wk = '日一二三四五六'[now.getDay()];
+  $('topDate').textContent = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  $('dateline').textContent = `今天是 ${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日（周${wk}）· 所有工具均在本地浏览器运行，数据不上传服务器。`;
+}
 
-/* ============ 导航 ============ */
 function setCrumb(text){ $('crumb').innerHTML = '运营工作台 <span class="sep">/</span> <span class="cur">' + esc(text) + '</span>'; }
 function clearOn(){ nav.querySelectorAll('.row').forEach(r => r.classList.remove('on')); }
 
@@ -519,16 +282,16 @@ function collapseGroups(){
     if(c) c.classList.add('closed');
   });
 }
+
+let curTool = null;
 function showHome(){
   wrap.classList.remove('on'); dash.classList.remove('hidden');
   clearOn(); nav.querySelector('[data-home]').classList.add('on');
   setCrumb('首页驾驶舱'); frame.removeAttribute('src'); curTool = null;
-  document.title = '运营工作台/首页驾驶舱';
-  collapseGroups();
-  render();
+  document.title = '脆脆鲨 · 运营工作台';
+  updateClock();
 }
 
-let curTool = null;
 function fitFrame(){
   if(!wrap.classList.contains('on')) return;
   const sc = $('frameScaler');
@@ -547,7 +310,7 @@ window.addEventListener('resize', fitFrame);
 function openTool(key, sub){
   const t = TOOLS[key];
   if(!t) return;
-  const hash = sub ? (key === 'tasks' ? '#tab=' : '#v=') + sub : '';
+  const hash = sub ? '#v=' + sub : '';
   clearOn();
   const el = nav.querySelector('[data-tool="' + key + '"]' + (sub ? '[data-sub="' + sub + '"]' : ''));
   if(el) el.classList.add('on');
@@ -563,7 +326,7 @@ function openTool(key, sub){
   curTool = key;
   const subT = el ? el.querySelector('.tx').textContent : t.title;
   setCrumb(t.group + ' · ' + (sub ? subT : t.title));
-  document.title = '运营工作台/' + (sub ? subT : t.title);
+  document.title = '运营工作台 / ' + (sub ? subT : t.title);
 }
 
 nav.addEventListener('click', (e) => {
@@ -575,30 +338,17 @@ nav.addEventListener('click', (e) => {
     $('caretTools').classList.toggle('closed');
     return;
   }
-  if(row.id === 'grpTasks'){
-    $('tasksItems').classList.toggle('closed');
-    $('caretTasks').classList.toggle('closed');
-    return;
-  }
   if(row.id === 'grpHoliday'){
     $('holidayItems').classList.toggle('closed');
     $('caretHoliday').classList.toggle('closed');
     return;
   }
-  if(row.id === 'grpMonthly'){
-    $('monthlyItems').classList.toggle('closed');
-    $('caretMonthly').classList.toggle('closed');
-    return;
-  }
   if(row.dataset.tool) openTool(row.dataset.tool, row.dataset.sub);
 });
 
-document.querySelectorAll('.q-item').forEach(q => {
-  q.addEventListener('click', () => openTool(q.dataset.tool));
+document.querySelectorAll('.tool-card').forEach(card => {
+  card.addEventListener('click', () => openTool(card.dataset.tool, card.dataset.sub || null));
 });
-
-$('moreTodo').addEventListener('click', () => openTool('tasks'));
-$('btnNew').addEventListener('click', () => openTool('tasks'));
 
 // 主题选择器联动
 const themeSel = $('themeSelect');
@@ -610,42 +360,11 @@ if (themeSel && window.CCSTheme) {
   });
 }
 
-/* 全局拖拽保护：从桌面拖文件/文件夹到门户（或跨 iframe 拖拽）时，
-   不拦截的话浏览器会直接打开拖入的文件，整个工作台被顶掉 */
+// 全局拖拽保护
 ['dragover','dragenter'].forEach(ev => window.addEventListener(ev, e=>e.preventDefault()));
 window.addEventListener('drop', e=>e.preventDefault());
 
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-done]');
-  if(!b) return;
-  const id = b.dataset.done;
-  const t = TASKS.find(x => x.id === id);
-  if(!t) return;
-  if(t.rrule){
-    t.done_dates = t.done_dates || [];
-    const d0 = isoDay(new Date());
-    const i = t.done_dates.indexOf(d0);
-    if(i < 0) t.done_dates.push(d0);
-  } else {
-    t.done = true; t.done_at = new Date().toISOString();
-  }
-  if(!IS_DEMO){
-    try{
-      const raw = localStorage.getItem(TASK_KEY);
-      const o = JSON.parse(raw);
-      if(Array.isArray(o)) localStorage.setItem(TASK_KEY, JSON.stringify(TASKS));
-      else { o.tasks = TASKS; localStorage.setItem(TASK_KEY, JSON.stringify(o)); }
-    }catch(err){}
-  }
-  render();
-});
-
-/* ============ 启动 ============ */
 (function init(){
-  const stored = loadTasks();
-  if(stored){ TASKS = stored; IS_DEMO = false; }
-  else { TASKS = demoTasks(); IS_DEMO = true; }
-  TASKS.forEach((t,i) => { if(!t.id) t.id = 't' + i; });
   showHome();
   const hm = location.hash.match(/tool=([a-z-]+)(?:&sub=([a-z]+))?/);
   if(hm && TOOLS[hm[1]]) openTool(hm[1], hm[2] || null);

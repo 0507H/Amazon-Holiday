@@ -280,14 +280,23 @@
   color: var(--t1) !important;
 }
 
+/* 修复主框架顶部栏右对齐 */
+.app > .main > .topbar {
+  justify-content: space-between !important;
+}
+
 /* 修复面包屑当前项在暗黑/所有皮肤下绝对清晰 */
 .topbar .crumb { color: var(--t2) !important; }
 .topbar .crumb .cur { color: var(--t1) !important; font-weight: 600; }
 
 /* =====================================================================
- * 2. 参考「节日跟进」标准：4 个工具页 100% 统一为全宽扁平页眉 + 18px 24px 内容区
+ * 2. 全站统一样式与底色（覆盖首页驾驶舱 + 节日跟进 + 4大工具页）
  * ===================================================================== */
-body {
+html,
+body,
+html.embedded body,
+.main,
+.dash {
   background: var(--bg) !important;
   color: var(--t1) !important;
 }
@@ -303,27 +312,56 @@ body > div[style*="max-width:1400px"] {
   background: transparent !important;
 }
 
-/* 统一全部 4 个工具的顶部页眉：与「节日跟进」.topbar 像素级一致（全宽扁平、紧贴顶部、左对齐） */
+/* 像素级锁死全站所有子页面顶栏：固定 52px 高度 + 完全一致的 var(--card) 背景色 */
 #adTool .tool-head,
 #picTool .tool-head,
 #dateFixTool .tool-header,
-.topbar.tool-hero-bar {
+.topbar.tool-hero-bar,
+.main > .topbar {
   background: var(--card) !important;
+  background-image: none !important;
   color: var(--t1) !important;
   border: none !important;
   border-bottom: 1px solid var(--line) !important;
   border-radius: 0 !important;
-  padding: 12px 24px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  max-height: 52px !important;
+  padding: 0 24px !important;
   margin: 0 !important;
-  min-height: 48px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 12px !important;
   box-shadow: none !important;
+  box-sizing: border-box !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 30 !important;
+}
+
+/* 节日跟进（fba-dashboard.html）全元素统一底色与卡片色 */
+.kpi,
+.alert-card,
+.datepick,
+.fbtn,
+#gateDrop {
+  background: var(--card) !important;
+  border-color: var(--line) !important;
+  color: var(--t1) !important;
+}
+.seg {
+  background: var(--line2) !important;
+}
+.seg button {
+  color: var(--t2) !important;
+}
+.seg button.on {
+  background: var(--card) !important;
+  color: var(--t1) !important;
+}
+#gate {
+  background: var(--bg) !important;
 }
 
 /* 隐藏子工具内重复的脆脆鲨 Logo */
