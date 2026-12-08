@@ -1,13 +1,230 @@
 /* =====================================================================
- * 脆脆鲨·运营工作台 — 全站共享主题系统 (Single Source of Truth)
- * 内置 6 套精品主题：深海蓝 / 极简商务灰 / 午夜紫罗兰 / 暖砂拿铁 / 苹果极简白 / 暗夜护眼
+ * 脆脆鲨·运营工作台 — 全站现代主题与工具页统一布局系统 v2
+ * 6 套主题：极简白 / 未来科技蓝 / 极光紫境 / 赛博暗夜 / 苹果极简 / 深海蓝
  * ===================================================================== */
 
-/* 1. 深海蓝（默认 Ocean） */
+/* 1. 极简白 (Minimal · Notion / Linear 现代极简风，浅色侧边栏) */
+:root[data-theme="minimal"] {
+  --navy: #18181B;
+  --navy-2: #27272A;
+  --side-bg: #FFFFFF;
+  --side-border: #E4E4E7;
+  --side-text: #52525B;
+  --side-text-strong: #09090B;
+  --side-hover: #F4F4F5;
+  --side-active-bg: #F4F4F5;
+  --side-active-text: #09090B;
+  --teal: #18181B;
+  --teal-hover: #3F3F46;
+  --coral: #E11D48;
+  --amber: #D97706;
+  --bg: #FAFAFA;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E4E4E7;
+  --line2: #F4F4F5;
+  --border: #E4E4E7;
+  --t1: #09090B;
+  --t2: #52525B;
+  --t3: #A1A1AA;
+  --text-main: #09090B;
+  --text-sub: #52525B;
+  --text-muted: #A1A1AA;
+  --ink: #09090B;
+  --primary: #18181B;
+  --primary-hover: #3F3F46;
+  --primary-soft: #F4F4F5;
+  --tint-blue: #F4F4F5;
+  --tint-red: #FFF1F2;
+  --tint-amber: #FFFBEB;
+  --danger: #E11D48;
+  --danger-soft: #FFF1F2;
+  --warning: #D97706;
+  --warning-soft: #FFFBEB;
+  --accent-bar: #18181B;
+}
+
+/* 2. 未来科技蓝 (Tech · 现代科技感) */
+:root[data-theme="tech"] {
+  --navy: #0B1120;
+  --navy-2: #111C35;
+  --side-bg: linear-gradient(180deg, #070B14 0%, #0F172A 100%);
+  --side-border: rgba(14, 165, 233, 0.2);
+  --side-text: #94A3B8;
+  --side-text-strong: #F8FAFC;
+  --side-hover: rgba(14, 165, 233, 0.12);
+  --side-active-bg: rgba(14, 165, 233, 0.2);
+  --side-active-text: #38BDF8;
+  --teal: #0EA5E9;
+  --teal-hover: #0284C7;
+  --coral: #F43F5E;
+  --amber: #F59E0B;
+  --bg: #F0F6FC;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #DBEAFE;
+  --line2: #EFF6FF;
+  --border: #DBEAFE;
+  --t1: #0F172A;
+  --t2: #475569;
+  --t3: #94A3B8;
+  --text-main: #0F172A;
+  --text-sub: #475569;
+  --text-muted: #94A3B8;
+  --ink: #0F172A;
+  --primary: #0EA5E9;
+  --primary-hover: #0284C7;
+  --primary-soft: #E0F2FE;
+  --tint-blue: #E0F2FE;
+  --tint-red: #FFE4E6;
+  --tint-amber: #FEF3C7;
+  --danger: #F43F5E;
+  --danger-soft: #FFE4E6;
+  --warning: #F59E0B;
+  --warning-soft: #FEF3C7;
+  --accent-bar: linear-gradient(180deg, #0EA5E9, #06B6D4);
+}
+
+/* 3. 极光紫境 (Aurora · 现代渐变科技风) */
+:root[data-theme="aurora"] {
+  --navy: #1E1B4B;
+  --navy-2: #312E81;
+  --side-bg: linear-gradient(180deg, #13112B 0%, #261E5A 100%);
+  --side-border: rgba(167, 139, 250, 0.22);
+  --side-text: #C4B5FD;
+  --side-text-strong: #FFFFFF;
+  --side-hover: rgba(139, 92, 246, 0.18);
+  --side-active-bg: rgba(139, 92, 246, 0.32);
+  --side-active-text: #FFFFFF;
+  --teal: #7C3AED;
+  --teal-hover: #6D28D9;
+  --coral: #E11D48;
+  --amber: #D97706;
+  --bg: #F6F5FC;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E5E1F5;
+  --line2: #F1EEFA;
+  --border: #E5E1F5;
+  --t1: #1E1B4B;
+  --t2: #52527A;
+  --t3: #8C8CB0;
+  --text-main: #1E1B4B;
+  --text-sub: #52527A;
+  --text-muted: #8C8CB0;
+  --ink: #1E1B4B;
+  --primary: #7C3AED;
+  --primary-hover: #6D28D9;
+  --primary-soft: #EDE9FE;
+  --tint-blue: #EDE9FE;
+  --tint-red: #FFE4E6;
+  --tint-amber: #FEF3C7;
+  --danger: #E11D48;
+  --danger-soft: #FFE4E6;
+  --warning: #D97706;
+  --warning-soft: #FEF3C7;
+  --accent-bar: linear-gradient(180deg, #7C3AED, #06B6D4);
+}
+
+/* 4. 赛博暗夜 (Cyber · 暗黑霓虹科技风) */
+:root[data-theme="cyber"] {
+  --navy: #070B14;
+  --navy-2: #0F172A;
+  --side-bg: #070B14;
+  --side-border: rgba(0, 229, 255, 0.16);
+  --side-text: #94A3B8;
+  --side-text-strong: #F8FAFC;
+  --side-hover: rgba(0, 229, 255, 0.08);
+  --side-active-bg: rgba(0, 229, 255, 0.16);
+  --side-active-text: #00E5FF;
+  --teal: #00D4F5;
+  --teal-hover: #00B8D9;
+  --coral: #FB7185;
+  --amber: #FBBF24;
+  --bg: #0B1120;
+  --card: #111827;
+  --card-bg: #111827;
+  --panel: #111827;
+  --line: #1F2937;
+  --line2: #182234;
+  --border: #1F2937;
+  --t1: #F1F5F9;
+  --t2: #94A3B8;
+  --t3: #64748B;
+  --text-main: #F1F5F9;
+  --text-sub: #94A3B8;
+  --text-muted: #64748B;
+  --ink: #F1F5F9;
+  --primary: #00D4F5;
+  --primary-hover: #00B8D9;
+  --primary-soft: rgba(0, 212, 245, 0.12);
+  --tint-blue: rgba(0, 212, 245, 0.12);
+  --tint-red: rgba(251, 113, 133, 0.14);
+  --tint-amber: rgba(251, 191, 36, 0.14);
+  --danger: #FB7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --accent-bar: linear-gradient(180deg, #00E5FF, #3B82F6);
+}
+
+/* 5. 苹果极简 (Apple · MacOS 现代清爽风，浅灰侧边栏) */
+:root[data-theme="apple"] {
+  --navy: #1D1D1F;
+  --navy-2: #2C2C2E;
+  --side-bg: #ECEEF2;
+  --side-border: #DCDFE6;
+  --side-text: #48484A;
+  --side-text-strong: #1D1D1F;
+  --side-hover: rgba(0, 0, 0, 0.05);
+  --side-active-bg: #FFFFFF;
+  --side-active-text: #0071E3;
+  --teal: #0071E3;
+  --teal-hover: #005BB5;
+  --coral: #FF3B30;
+  --amber: #FF9500;
+  --bg: #F5F5F7;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E5E5EA;
+  --line2: #F0F0F3;
+  --border: #E5E5EA;
+  --t1: #1D1D1F;
+  --t2: #6E6E73;
+  --t3: #86868B;
+  --text-main: #1D1D1F;
+  --text-sub: #6E6E73;
+  --text-muted: #86868B;
+  --ink: #1D1D1F;
+  --primary: #0071E3;
+  --primary-hover: #005BB5;
+  --primary-soft: #E8F2FC;
+  --tint-blue: #E8F2FC;
+  --tint-red: #FDECEC;
+  --tint-amber: #FFF4E5;
+  --danger: #FF3B30;
+  --danger-soft: #FDECEC;
+  --warning: #FF9500;
+  --warning-soft: #FFF4E5;
+  --accent-bar: #0071E3;
+}
+
+/* 6. 深海蓝（Ocean · 保留原版经典） */
 :root,
 :root[data-theme="ocean"] {
   --navy: #0E3A57;
   --navy-2: #15496B;
+  --side-bg: #0E3A57;
+  --side-border: rgba(255, 255, 255, 0.1);
+  --side-text: #D8E6F0;
+  --side-text-strong: #FFFFFF;
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --side-active-bg: rgba(27, 163, 184, 0.22);
+  --side-active-text: #FFFFFF;
   --teal: #1BA3B8;
   --teal-hover: #158A9C;
   --coral: #B8423A;
@@ -36,245 +253,212 @@
   --danger-soft: #FBEDEA;
   --warning: #E08A2E;
   --warning-soft: #FCF2E2;
+  --accent-bar: #1BA3B8;
 }
 
-/* 2. 极简商务灰 (Slate) */
-:root[data-theme="slate"] {
-  --navy: #1E293B;
-  --navy-2: #334155;
-  --teal: #2563EB;
-  --teal-hover: #1D4ED8;
-  --coral: #DC2626;
-  --amber: #D97706;
-  --bg: #F8FAFC;
-  --card: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --panel: #FFFFFF;
-  --line: #E2E8F0;
-  --line2: #F1F5F9;
-  --border: #E2E8F0;
-  --t1: #0F172A;
-  --t2: #475569;
-  --t3: #94A3B8;
-  --text-main: #0F172A;
-  --text-sub: #475569;
-  --text-muted: #94A3B8;
-  --ink: #0F172A;
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --primary-soft: #EFF6FF;
-  --tint-blue: #EFF6FF;
-  --tint-red: #FEF2F2;
-  --tint-amber: #FFFBEB;
-  --danger: #DC2626;
-  --danger-soft: #FEF2F2;
-  --warning: #D97706;
-  --warning-soft: #FFFBEB;
+/* =====================================================================
+ * 侧边栏动态皮肤适配（支持极简白 / 苹果极简的浅色侧边栏！）
+ * ===================================================================== */
+.side {
+  background: var(--side-bg) !important;
+  border-right: 1px solid var(--side-border) !important;
+  color: var(--side-text) !important;
 }
-
-/* 3. 午夜紫罗兰 (Indigo · Linear/Stripe 风格) */
-:root[data-theme="indigo"] {
-  --navy: #1E1B4B;
-  --navy-2: #312E81;
-  --teal: #6366F1;
-  --teal-hover: #4F46E5;
-  --coral: #E11D48;
-  --amber: #D97706;
-  --bg: #F5F6FB;
-  --card: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --panel: #FFFFFF;
-  --line: #E4E6F1;
-  --line2: #EFF1F8;
-  --border: #E4E6F1;
-  --t1: #1E1B4B;
-  --t2: #525874;
-  --t3: #8A90A8;
-  --text-main: #1E1B4B;
-  --text-sub: #525874;
-  --text-muted: #8A90A8;
-  --ink: #1E1B4B;
-  --primary: #6366F1;
-  --primary-hover: #4F46E5;
-  --primary-soft: #EEF2FF;
-  --tint-blue: #EEF2FF;
-  --tint-red: #FFF1F2;
-  --tint-amber: #FFFBEB;
-  --danger: #E11D48;
-  --danger-soft: #FFF1F2;
-  --warning: #D97706;
-  --warning-soft: #FFFBEB;
+.side .brand {
+  border-bottom-color: var(--side-border) !important;
 }
-
-/* 4. 暖砂拿铁 (Warm · 纸感护眼) */
-:root[data-theme="warm"] {
-  --navy: #292524;
-  --navy-2: #44403C;
-  --teal: #B45309;
-  --teal-hover: #92400E;
-  --coral: #B91C1C;
-  --amber: #D97706;
-  --bg: #FAF8F5;
-  --card: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --panel: #FFFFFF;
-  --line: #E7E2DA;
-  --line2: #F2EFE9;
-  --border: #E7E2DA;
-  --t1: #1C1917;
-  --t2: #57534E;
-  --t3: #8C857D;
-  --text-main: #1C1917;
-  --text-sub: #57534E;
-  --text-muted: #8C857D;
-  --ink: #1C1917;
-  --primary: #B45309;
-  --primary-hover: #92400E;
-  --primary-soft: #FEF3C7;
-  --tint-blue: #F5EFE6;
-  --tint-red: #FEE2E2;
-  --tint-amber: #FEF3C7;
-  --danger: #B91C1C;
-  --danger-soft: #FEE2E2;
-  --warning: #D97706;
-  --warning-soft: #FEF3C7;
+.side .brand .nm {
+  color: var(--side-text-strong) !important;
 }
-
-/* 5. 苹果极简白 (Apple) */
-:root[data-theme="apple"] {
-  --navy: #1D1D1F;
-  --navy-2: #323236;
-  --teal: #0071E3;
-  --teal-hover: #005BB5;
-  --coral: #D70015;
-  --amber: #C96A00;
-  --bg: #F5F5F7;
-  --card: #FFFFFF;
-  --card-bg: #FFFFFF;
-  --panel: #FFFFFF;
-  --line: #E5E5EA;
-  --line2: #F0F0F3;
-  --border: #E5E5EA;
-  --t1: #1D1D1F;
-  --t2: #6E6E73;
-  --t3: #86868B;
-  --text-main: #1D1D1F;
-  --text-sub: #6E6E73;
-  --text-muted: #86868B;
-  --ink: #1D1D1F;
-  --primary: #0071E3;
-  --primary-hover: #005BB5;
-  --primary-soft: #E8F2FC;
-  --tint-blue: #E8F2FC;
-  --tint-red: #FDECEC;
-  --tint-amber: #FFF4E5;
-  --danger: #D70015;
-  --danger-soft: #FDECEC;
-  --warning: #C96A00;
-  --warning-soft: #FFF4E5;
+.side .brand .sub,
+.side .nav .lbl,
+.side .nav .lbl2,
+.side .nav .caret {
+  color: var(--t3) !important;
 }
-
-/* 6. 暗夜护眼 (Dark) */
-:root[data-theme="dark"] {
-  --navy: #0B1220;
-  --navy-2: #162236;
-  --teal: #22D3EE;
-  --teal-hover: #06B6D4;
-  --coral: #F87171;
-  --amber: #FBBF24;
-  --bg: #0F172A;
-  --card: #1E293B;
-  --card-bg: #1E293B;
-  --panel: #1E293B;
-  --line: #334155;
-  --line2: #273549;
-  --border: #334155;
-  --t1: #F1F5F9;
-  --t2: #CBD5E1;
-  --t3: #94A3B8;
-  --text-main: #F1F5F9;
-  --text-sub: #CBD5E1;
-  --text-muted: #94A3B8;
-  --ink: #F1F5F9;
-  --primary: #22D3EE;
-  --primary-hover: #06B6D4;
-  --primary-soft: rgba(34, 211, 238, 0.14);
-  --tint-blue: rgba(34, 211, 238, 0.12);
-  --tint-red: rgba(248, 113, 113, 0.14);
-  --tint-amber: rgba(251, 191, 36, 0.14);
-  --danger: #F87171;
-  --danger-soft: rgba(248, 113, 113, 0.14);
-  --warning: #FBBF24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
+.side .nav .row {
+  color: var(--side-text) !important;
 }
-
-/* 暗夜模式下对白底局部元素的柔和适配 */
-:root[data-theme="dark"] .topbar:not(.tool-hero-bar),
-:root[data-theme="dark"] .modal,
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] select,
-:root[data-theme="dark"] textarea {
-  background-color: var(--card) !important;
-  color: var(--t1) !important;
-  border-color: var(--line) !important;
+.side .nav .row:hover {
+  background: var(--side-hover) !important;
+  color: var(--side-text-strong) !important;
 }
-
-:root[data-theme="dark"] .btn:not(.primary):not(.btn-primary):not(.btn-success):not(.btn-hero) {
-  background-color: #273549 !important;
-  color: var(--t1) !important;
-  border-color: var(--line) !important;
+.side .nav .row.on {
+  background: var(--side-active-bg) !important;
+  color: var(--side-active-text) !important;
+  border-left-color: var(--teal) !important;
+  font-weight: 600;
 }
-
-:root[data-theme="dark"] .btn.primary,
-:root[data-theme="dark"] .btn-primary {
-  color: #0B1220 !important;
-}
-
-:root[data-theme="dark"] thead th,
-:root[data-theme="dark"] .action-toolbar,
-:root[data-theme="dark"] .tab-group {
-  background-color: #162236 !important;
+:root[data-theme="minimal"] .side .stat,
+:root[data-theme="apple"] .side .stat {
+  background: rgba(0, 0, 0, 0.04) !important;
   color: var(--t2) !important;
 }
-
-:root[data-theme="dark"] .tab-btn.active {
-  background-color: var(--card) !important;
-  color: var(--teal) !important;
+:root[data-theme="minimal"] .side .stat b,
+:root[data-theme="apple"] .side .stat b {
+  color: var(--t1) !important;
 }
 
-:root[data-theme="dark"] tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-}
-
-:root[data-theme="dark"] .q-item:hover {
-  background-color: rgba(255, 255, 255, 0.04);
-}
-
-/* 兼容早期单文件工具（批量传图片 / 批量传广告 / 批量改日期）自动跟随主题色 */
-body.legacy-themed,
-[data-theme] #viewDateFix {
+/* =====================================================================
+ * 全站 4 大工具页统一「现代极简页眉 & 卡片规范」
+ * 覆盖：批量传图片 / 批量传广告 / 批量改日期 / 退货分析
+ * ===================================================================== */
+body {
   background: var(--bg) !important;
   color: var(--t1) !important;
 }
 
-[data-theme] .back-bar,
-[data-theme] #picTool .tool-head,
-[data-theme] #picTool .header-bar,
-[data-theme] #picTool th {
-  background: var(--navy) !important;
-}
-
-[data-theme] #picTool .sidebar {
-  background: var(--navy) !important;
-}
-
-[data-theme] #picTool .page-card,
-[data-theme] #picTool .group-card {
+/* 统一全部 4 个工具的顶部页眉：告别笨重深蓝横幅与重复 Logo，改用现代极简白/暗玻璃页眉 */
+#adTool .tool-head,
+#picTool .tool-head,
+#dateFixTool .tool-header,
+.topbar.tool-hero-bar {
   background: var(--card) !important;
-  border-color: var(--line) !important;
   color: var(--t1) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  padding: 14px 20px !important;
+  margin-bottom: 16px !important;
+  min-height: 58px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
 }
 
-[data-theme] #picTool .btn-blue {
+/* 现代左侧强调色竖条 */
+#adTool .tool-head::before,
+#picTool .tool-head::before,
+#dateFixTool .tool-header::before,
+.topbar.tool-hero-bar::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  background: var(--accent-bar) !important;
+}
+
+/* 隐藏子工具页内重复的脆脆鲨 Logo（左上角工作台侧边栏已有） */
+#adTool .tool-head .th-logo,
+#picTool .tool-head .th-logo,
+#dateFixTool .tool-header img,
+.topbar.tool-hero-bar .brand-logo {
+  display: none !important;
+}
+
+/* 统一工具标题与副标题字号、配色 */
+#adTool .tool-head .th-title,
+#picTool .tool-head .th-title,
+#dateFixTool .tool-header h1,
+.topbar.tool-hero-bar .brand-title {
+  color: var(--t1) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+}
+
+#adTool .tool-head .th-sub,
+#picTool .tool-head .th-sub,
+#dateFixTool .tool-header .subtitle,
+.topbar.tool-hero-bar .brand-sub {
+  color: var(--t2) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+}
+
+/* 统一退货分析页眉里的按钮在浅底/暗底下的风格 */
+.topbar.tool-hero-bar .btn-hero {
+  background: var(--bg) !important;
+  color: var(--t1) !important;
+  border: 1px solid var(--line) !important;
+}
+.topbar.tool-hero-bar .btn-hero:hover {
+  border-color: var(--teal) !important;
+  color: var(--teal) !important;
+}
+
+/* 统一 4 个工具的容器宽度与卡片圆角 */
+.container {
+  max-width: 1400px !important;
+}
+#adTool .card,
+#picTool .page-card,
+#picTool .group-card,
+#dateFixTool .card,
+.card {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+#picTool .sidebar {
+  background: var(--side-bg) !important;
+  border-right: 1px solid var(--side-border) !important;
+  color: var(--side-text) !important;
+}
+#picTool .header-bar,
+#picTool th,
+.back-bar {
+  background: var(--navy) !important;
+  color: #fff !important;
+}
+#picTool .btn-blue,
+#dateFixTool .btn-primary,
+#adTool .btn-primary {
   background: var(--teal) !important;
+  border-color: var(--teal) !important;
+  color: #fff !important;
+}
+
+/* =====================================================================
+ * 赛博暗夜 (Cyber) 暗黑模式精细适配
+ * ===================================================================== */
+:root[data-theme="cyber"] .topbar:not(.tool-hero-bar),
+:root[data-theme="cyber"] .modal,
+:root[data-theme="cyber"] input,
+:root[data-theme="cyber"] select,
+:root[data-theme="cyber"] textarea {
+  background-color: var(--card) !important;
+  color: var(--t1) !important;
+  border-color: var(--line) !important;
+}
+
+:root[data-theme="cyber"] .btn:not(.primary):not(.btn-primary):not(.btn-success) {
+  background-color: #182234 !important;
+  color: var(--t1) !important;
+  border-color: var(--line) !important;
+}
+
+:root[data-theme="cyber"] .btn.primary,
+:root[data-theme="cyber"] .btn-primary {
+  color: #070B14 !important;
+  font-weight: 700;
+}
+
+:root[data-theme="cyber"] thead th,
+:root[data-theme="cyber"] .action-toolbar,
+:root[data-theme="cyber"] .tab-group {
+  background-color: #0F172A !important;
+  color: var(--t2) !important;
+}
+
+:root[data-theme="cyber"] .tab-btn.active {
+  background-color: var(--card) !important;
+  color: var(--teal) !important;
+}
+
+:root[data-theme="cyber"] tbody tr:hover,
+:root[data-theme="cyber"] .q-item:hover {
+  background-color: rgba(0, 229, 255, 0.05) !important;
+}
+
+:root[data-theme="cyber"] #viewDateFix {
+  background: var(--bg) !important;
+  color: var(--t1) !important;
 }

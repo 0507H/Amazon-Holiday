@@ -127,8 +127,8 @@ a{text-decoration:none;color:inherit}
   .nav .items.closed{display:block}
 }
 </style>
-<link rel="stylesheet" href="theme.css">
-<script src="theme-sync.js"></script>
+<link rel="stylesheet" href="theme.css?v=20261208-1710">
+<script src="theme-sync.js?v=20261208-1710"></script>
 </head>
 <body>
 <div class="app">
@@ -232,12 +232,12 @@ a{text-decoration:none;color:inherit}
       <div class="right">
         <span class="date" id="topDate"></span>
         <select id="themeSelect" class="btn" title="切换工作台主题皮肤" style="padding:3px 8px;height:28px;">
-          <option value="ocean">🌊 深海蓝（默认）</option>
-          <option value="slate">💼 极简商务灰</option>
-          <option value="indigo">🌌 午夜紫罗兰</option>
-          <option value="warm">☕ 暖砂拿铁</option>
-          <option value="apple">🍎 苹果极简白</option>
-          <option value="dark">🌙 暗夜护眼</option>
+          <option value="minimal">✨ 极简白（现代）</option>
+          <option value="tech">⚡ 未来科技蓝</option>
+          <option value="aurora">🌌 极光紫境</option>
+          <option value="cyber">🚀 赛博暗夜</option>
+          <option value="apple">🍎 苹果极简</option>
+          <option value="ocean">🌊 深海蓝（经典）</option>
         </select>
         <button class="btn primary" id="btnNew">+ 新建任务</button>
       </div>
@@ -309,7 +309,7 @@ const TOOLS = {
 const TASK_KEY = 'lfh_tasks_v1';
 const DAY = 86400000;
 /* 构建版本：每次改完工具页 +1，iframe 带版本号加载，彻底杜绝浏览器拿到旧缓存 */
-const BUILD = '20261208-1655';
+const BUILD = '20261208-1710';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');
