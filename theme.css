@@ -412,7 +412,7 @@ body > div[style*="max-width:1400px"] {
   color: var(--teal) !important;
 }
 
-/* 统一 4 个工具的主体内容区（与「节日跟进」.wrap { padding: 18px 24px 0 } 完全一致） */
+/* 统一 4 个工具的主体内容区（与「节日跟进」.wrap { padding: 18px 24px 0 } 像素级一致） */
 #adTool main,
 #picTool .page,
 #dateFixTool .container,
@@ -420,6 +420,34 @@ body > div[style*="max-width:1400px"] {
   max-width: 100% !important;
   margin: 0 !important;
   padding: 18px 24px 32px !important;
+}
+#picTool .page-card {
+  margin-top: 0 !important;
+}
+
+/* 批量传广告内部文字、说明块、标签在所有皮肤下统一跟色 */
+#adTool .card-h h2,
+#adTool .opt .checks label,
+#adTool .g-item h4 {
+  color: var(--t1) !important;
+}
+#adTool .card-h .hint,
+#adTool .opt label,
+#adTool .g-item ul,
+#adTool footer {
+  color: var(--t2) !important;
+}
+#adTool .link-example {
+  color: var(--teal) !important;
+}
+:root[data-theme="cyber"] #adTool .g-item code {
+  background: #1E293B !important;
+  color: #38BDF8 !important;
+}
+:root[data-theme="cyber"] #picTool .stat-pill {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  border: 1px solid #334155 !important;
 }
 
 /* 统一卡片风格（对齐「节日跟进」10px 圆角 + 轻盈边框与微阴影） */
