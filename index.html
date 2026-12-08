@@ -22,7 +22,7 @@ a{text-decoration:none;color:inherit}
 .side{width:204px;flex:none;background:var(--navy);color:#E8F0F6;display:flex;flex-direction:column;
   position:sticky;top:0;height:100vh;padding:16px 0 14px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 16px 16px;border-bottom:1px solid rgba(255,255,255,.10)}
-.brand img{width:38px;height:38px;flex:none;object-fit:contain}
+.brand img{width:38px;height:38px;flex:none;object-fit:contain;border-radius:50%}
 .brand .nm{font-size:14.5px;font-weight:600;letter-spacing:.3px;color:#fff}
 .brand .sub{font-size:11px;color:#8FB0C8;margin-top:1px}
 .nav{padding:10px 8px 10px 10px;flex:1;overflow:auto;scrollbar-width:thin}
@@ -87,14 +87,14 @@ a{text-decoration:none;color:inherit}
   .nav .items.closed{display:block}
 }
 </style>
-<link rel="stylesheet" href="theme.css?v=20261208-1750">
-<script src="theme-sync.js?v=20261208-1750"></script>
+<link rel="stylesheet" href="theme.css?v=20261208-1800">
+<script src="theme-sync.js?v=20261208-1800"></script>
 </head>
 <body>
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <img src="logo-navy.png" alt="脆脆鲨">
+      <img src="logo-trans.png" alt="脆脆鲨">
       <div>
         <div class="nm">脆脆鲨</div>
         <div class="sub">运营工作台</div>
@@ -156,12 +156,16 @@ a{text-decoration:none;color:inherit}
       <div class="right">
         <span class="date" id="topDate"></span>
         <select id="themeSelect" class="btn" title="切换工作台主题皮肤" style="padding:3px 8px;height:30px;">
-          <option value="minimal">✨ 极简白（现代）</option>
-          <option value="tech">⚡ 未来科技蓝</option>
-          <option value="aurora">🌌 极光紫境</option>
-          <option value="cyber">🚀 赛博暗夜</option>
-          <option value="apple">🍎 苹果极简</option>
+          <option value="minimal">✨ 极简纯白（扁平）</option>
+          <option value="apple">🍎 苹果毛玻璃（柔和）</option>
+          <option value="tech">⚡ 未来科技蓝（点阵）</option>
+          <option value="aurora">🌌 极光紫境（渐变）</option>
+          <option value="sunset">🌅 落日余晖（暖橙）</option>
+          <option value="latte">☕ 暖砂拿铁（护眼）</option>
+          <option value="mint">🧊 冰川薄荷（清新）</option>
           <option value="ocean">🌊 深海蓝（经典）</option>
+          <option value="cyber">🚀 赛博暗夜（暗黑青）</option>
+          <option value="obsidian">🖤 黑曜石金（暗黑金）</option>
         </select>
       </div>
     </header>
@@ -251,7 +255,7 @@ const TOOLS = {
   'return-analyzer': { file:'return-analyzer/index.html', title:'退货分析',   group:'工具中心' },
   'holiday':         { file:'fba-dashboard.html',         title:'季节品跟进', group:'节日跟进' }
 };
-const BUILD = '20261208-1750';
+const BUILD = '20261208-1800';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');

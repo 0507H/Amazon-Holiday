@@ -1,46 +1,47 @@
-/* 脆脆鲨·运营工作台 — 跨 iframe 实时主题同步脚本 */
+/* 脆脆鲨·运营工作台 — 跨 iframe 实时主题同步脚本（支持 10 套主题 + 自动暗黑标记） */
 (function () {
   const THEME_KEY = 'ccs_workbench_theme';
-  const VALID = ['minimal', 'tech', 'aurora', 'cyber', 'apple', 'ocean'];
+  const VALID = ['minimal', 'apple', 'tech', 'aurora', 'sunset', 'latte', 'mint', 'ocean', 'cyber', 'obsidian'];
+  const DARK_THEMES = ['cyber', 'obsidian'];
 
   function applyTheme(name) {
     const t = VALID.includes(name) ? name : 'minimal';
     document.documentElement.setAttribute('data-theme', t);
+    if (DARK_THEMES.includes(t)) {
+      document.documentElement.setAttribute('data-dark', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-dark');
+    }
     return t;
   }
 
-  // 页面加载立即应用已保存主题（防闪烁）
-  let saved = 'ocean';
+  let saved = 'minimal';
   try {
-    saved = localStorage.getItem(THEME_KEY) || 'ocean';
+    saved = localStorage.getItem(THEME_KEY) || 'minimal';
   } catch (e) {}
   applyTheme(saved);
 
-  // 监听来自主工作台的 postMessage 实时换肤指令
   window.addEventListener('message', function (e) {
     if (e && e.data && e.data.type === 'CCS_SET_THEME') {
       applyTheme(e.data.theme);
     }
   });
 
-  // 监听同源标签页的 localStorage 变化
   window.addEventListener('storage', function (e) {
     if (e.key === THEME_KEY && e.newValue) {
       applyTheme(e.newValue);
     }
   });
 
-  // 暴露全局方法给主工作台调用
   window.CCSTheme = {
     get: function () {
-      return document.documentElement.getAttribute('data-theme') || 'ocean';
+      return document.documentElement.getAttribute('data-theme') || 'minimal';
     },
     set: function (name) {
       const t = applyTheme(name);
       try {
         localStorage.setItem(THEME_KEY, t);
       } catch (e) {}
-      // 通知页面内所有 iframe 同步切换
       document.querySelectorAll('iframe').forEach(function (fr) {
         try {
           fr.contentWindow.postMessage({ type: 'CCS_SET_THEME', theme: t }, '*');
