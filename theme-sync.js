@@ -1,7 +1,7 @@
 /* 脆脆鲨·运营工作台 — 跨 iframe 实时主题同步脚本 */
 (function () {
   const THEME_KEY = 'ccs_workbench_theme';
-  const VALID = ['ocean', 'slate', 'forest', 'dark'];
+  const VALID = ['ocean', 'slate', 'indigo', 'warm', 'apple', 'dark'];
 
   function applyTheme(name) {
     const t = VALID.includes(name) ? name : 'ocean';

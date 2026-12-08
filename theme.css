@@ -1,8 +1,9 @@
 /* =====================================================================
  * 脆脆鲨·运营工作台 — 全站共享主题系统 (Single Source of Truth)
- * 修改这里的变量，即可一键更新工作台首页与全部子工具页的整体配色风格
+ * 内置 6 套精品主题：深海蓝 / 极简商务灰 / 午夜紫罗兰 / 暖砂拿铁 / 苹果极简白 / 暗夜护眼
  * ===================================================================== */
 
+/* 1. 深海蓝（默认 Ocean） */
 :root,
 :root[data-theme="ocean"] {
   --navy: #0E3A57;
@@ -37,7 +38,7 @@
   --warning-soft: #FCF2E2;
 }
 
-/* 主题 2：极简商务灰 (Slate) */
+/* 2. 极简商务灰 (Slate) */
 :root[data-theme="slate"] {
   --navy: #1E293B;
   --navy-2: #334155;
@@ -71,41 +72,109 @@
   --warning-soft: #FFFBEB;
 }
 
-/* 主题 3：森林青绿 (Forest) */
-:root[data-theme="forest"] {
-  --navy: #134E4A;
-  --navy-2: #115E59;
-  --teal: #0D9488;
-  --teal-hover: #0F766E;
-  --coral: #C2410C;
+/* 3. 午夜紫罗兰 (Indigo · Linear/Stripe 风格) */
+:root[data-theme="indigo"] {
+  --navy: #1E1B4B;
+  --navy-2: #312E81;
+  --teal: #6366F1;
+  --teal-hover: #4F46E5;
+  --coral: #E11D48;
   --amber: #D97706;
-  --bg: #F2FBF9;
+  --bg: #F5F6FB;
   --card: #FFFFFF;
   --card-bg: #FFFFFF;
   --panel: #FFFFFF;
-  --line: #D5EBE6;
-  --line2: #E8F5F2;
-  --border: #D5EBE6;
-  --t1: #102A28;
-  --t2: #4B6B68;
-  --t3: #7A9996;
-  --text-main: #102A28;
-  --text-sub: #4B6B68;
-  --text-muted: #7A9996;
-  --ink: #102A28;
-  --primary: #0D9488;
-  --primary-hover: #0F766E;
-  --primary-soft: #CCFBF1;
-  --tint-blue: #E6F7F4;
-  --tint-red: #FFF1EE;
+  --line: #E4E6F1;
+  --line2: #EFF1F8;
+  --border: #E4E6F1;
+  --t1: #1E1B4B;
+  --t2: #525874;
+  --t3: #8A90A8;
+  --text-main: #1E1B4B;
+  --text-sub: #525874;
+  --text-muted: #8A90A8;
+  --ink: #1E1B4B;
+  --primary: #6366F1;
+  --primary-hover: #4F46E5;
+  --primary-soft: #EEF2FF;
+  --tint-blue: #EEF2FF;
+  --tint-red: #FFF1F2;
+  --tint-amber: #FFFBEB;
+  --danger: #E11D48;
+  --danger-soft: #FFF1F2;
+  --warning: #D97706;
+  --warning-soft: #FFFBEB;
+}
+
+/* 4. 暖砂拿铁 (Warm · 纸感护眼) */
+:root[data-theme="warm"] {
+  --navy: #292524;
+  --navy-2: #44403C;
+  --teal: #B45309;
+  --teal-hover: #92400E;
+  --coral: #B91C1C;
+  --amber: #D97706;
+  --bg: #FAF8F5;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E7E2DA;
+  --line2: #F2EFE9;
+  --border: #E7E2DA;
+  --t1: #1C1917;
+  --t2: #57534E;
+  --t3: #8C857D;
+  --text-main: #1C1917;
+  --text-sub: #57534E;
+  --text-muted: #8C857D;
+  --ink: #1C1917;
+  --primary: #B45309;
+  --primary-hover: #92400E;
+  --primary-soft: #FEF3C7;
+  --tint-blue: #F5EFE6;
+  --tint-red: #FEE2E2;
   --tint-amber: #FEF3C7;
-  --danger: #C2410C;
-  --danger-soft: #FFF1EE;
+  --danger: #B91C1C;
+  --danger-soft: #FEE2E2;
   --warning: #D97706;
   --warning-soft: #FEF3C7;
 }
 
-/* 主题 4：暗夜护眼 (Dark) */
+/* 5. 苹果极简白 (Apple) */
+:root[data-theme="apple"] {
+  --navy: #1D1D1F;
+  --navy-2: #323236;
+  --teal: #0071E3;
+  --teal-hover: #005BB5;
+  --coral: #D70015;
+  --amber: #C96A00;
+  --bg: #F5F5F7;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E5E5EA;
+  --line2: #F0F0F3;
+  --border: #E5E5EA;
+  --t1: #1D1D1F;
+  --t2: #6E6E73;
+  --t3: #86868B;
+  --text-main: #1D1D1F;
+  --text-sub: #6E6E73;
+  --text-muted: #86868B;
+  --ink: #1D1D1F;
+  --primary: #0071E3;
+  --primary-hover: #005BB5;
+  --primary-soft: #E8F2FC;
+  --tint-blue: #E8F2FC;
+  --tint-red: #FDECEC;
+  --tint-amber: #FFF4E5;
+  --danger: #D70015;
+  --danger-soft: #FDECEC;
+  --warning: #C96A00;
+  --warning-soft: #FFF4E5;
+}
+
+/* 6. 暗夜护眼 (Dark) */
 :root[data-theme="dark"] {
   --navy: #0B1220;
   --navy-2: #162236;
@@ -140,7 +209,7 @@
 }
 
 /* 暗夜模式下对白底局部元素的柔和适配 */
-:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .topbar:not(.tool-hero-bar),
 :root[data-theme="dark"] .modal,
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select,
@@ -150,7 +219,7 @@
   border-color: var(--line) !important;
 }
 
-:root[data-theme="dark"] .btn:not(.primary):not(.btn-primary):not(.btn-success) {
+:root[data-theme="dark"] .btn:not(.primary):not(.btn-primary):not(.btn-success):not(.btn-hero) {
   background-color: #273549 !important;
   color: var(--t1) !important;
   border-color: var(--line) !important;

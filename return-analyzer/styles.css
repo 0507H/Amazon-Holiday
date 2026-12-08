@@ -39,26 +39,33 @@ body {
   min-height: 100vh;
 }
 
-/* 顶部栏 */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 24px;
+/* 顶部横幅卡片（与批量改日期工具布局 100% 统一） */
+.topbar.tool-hero-bar {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 12px 20px;
+  min-height: 56px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
+  box-shadow: 0 2px 8px rgba(14, 58, 87, 0.12);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.brand-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .brand-logo {
@@ -69,14 +76,26 @@ body {
 }
 
 .brand-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.3px;
 }
 
 .brand-sub {
   font-size: 12px;
-  color: var(--text-sub);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.btn-hero {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.btn-hero:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .topbar-actions {
@@ -151,24 +170,23 @@ body {
   font-weight: 700;
 }
 
-/* 主容器 */
+/* 主容器（与工作台内其他工具宽度与边距保持一致） */
 .container {
-  max-width: 1480px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 16px 20px 44px;
 }
 
 /* 上传区 */
 .upload-hero {
   background: var(--card-bg);
-  border: 2px dashed #cbd5e1;
-  border-radius: 16px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
   padding: 56px 24px;
   text-align: center;
   transition: all 0.2s ease;
   box-shadow: var(--shadow);
-  max-width: 780px;
-  margin: 48px auto;
+  margin: 0;
 }
 
 .upload-hero.dragover {

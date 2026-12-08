@@ -13,28 +13,27 @@
   <script src="vendor/echarts.min.js"></script>
 </head>
 <body>
-  <!-- 顶部导航 -->
-  <header class="topbar">
-    <div class="brand">
-      <img class="brand-logo" src="../logo-trans.png" alt="脆脆鲨" />
-      <div>
-        <div class="brand-title">退货分析</div>
-        <div class="brand-sub" id="fileInfoSubtitle">支持 Excel (.xlsx/.xls) 与 CSV 一键解析、中文翻译、领导视角图表</div>
-      </div>
-    </div>
-    <div class="topbar-actions">
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
-      <button class="btn" id="btnUploadNew" style="display:none">📂 重新上传表格</button>
-      <button class="btn" id="btnDictModal">
-        📖 翻译词典
-        <span class="badge-dot" id="unknownBadge" style="display:none">0</span>
-      </button>
-      <button class="btn btn-success" id="btnExportExcel" style="display:none">⬇️ 导出翻译后 Excel</button>
-      <button class="btn btn-primary" id="btnPrintReport" style="display:none">🖨️ 打印 / 保存 PDF 周报</button>
-    </div>
-  </header>
-
   <main class="container">
+    <!-- 顶部横幅卡片（对齐工作台「批量改日期」统一布局） -->
+    <header class="topbar tool-hero-bar">
+      <div class="brand">
+        <img class="brand-logo" src="../logo-trans.png" alt="脆脆鲨" />
+        <div class="brand-inline">
+          <div class="brand-title">退货分析</div>
+          <div class="brand-sub" id="fileInfoSubtitle">本地运行 · Excel/CSV 一键解析、中文翻译、领导视角图表与高频 SKU 批量排查</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none" />
+        <button class="btn btn-hero" id="btnUploadNew" style="display:none">📂 重新上传</button>
+        <button class="btn btn-hero" id="btnDictModal">
+          📖 翻译词典
+          <span class="badge-dot" id="unknownBadge" style="display:none">0</span>
+        </button>
+        <button class="btn btn-success" id="btnExportExcel" style="display:none">⬇️ 导出 Excel</button>
+        <button class="btn btn-primary" id="btnPrintReport" style="display:none">🖨️ 打印周报</button>
+      </div>
+    </header>
     <!-- 初始上传界面 -->
     <section class="upload-hero" id="uploadHero">
       <div class="upload-icon">📊</div>
