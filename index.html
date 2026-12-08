@@ -127,6 +127,8 @@ a{text-decoration:none;color:inherit}
   .nav .items.closed{display:block}
 }
 </style>
+<link rel="stylesheet" href="theme.css">
+<script src="theme-sync.js"></script>
 </head>
 <body>
 <div class="app">
@@ -229,6 +231,12 @@ a{text-decoration:none;color:inherit}
       <div class="crumb" id="crumb">运营工作台 <span class="sep">/</span> <span class="cur">首页驾驶舱</span></div>
       <div class="right">
         <span class="date" id="topDate"></span>
+        <select id="themeSelect" class="btn" title="切换工作台主题皮肤" style="padding:3px 8px;height:28px;">
+          <option value="ocean">🌊 深海蓝（默认）</option>
+          <option value="slate">💼 极简商务灰</option>
+          <option value="forest">🌿 森林青绿</option>
+          <option value="dark">🌙 暗夜护眼</option>
+        </select>
         <button class="btn primary" id="btnNew">+ 新建任务</button>
       </div>
     </header>
@@ -299,7 +307,7 @@ const TOOLS = {
 const TASK_KEY = 'lfh_tasks_v1';
 const DAY = 86400000;
 /* 构建版本：每次改完工具页 +1，iframe 带版本号加载，彻底杜绝浏览器拿到旧缓存 */
-const BUILD = '20261208-1620';
+const BUILD = '20261208-1645';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');
@@ -589,6 +597,16 @@ document.querySelectorAll('.q-item').forEach(q => {
 
 $('moreTodo').addEventListener('click', () => openTool('tasks'));
 $('btnNew').addEventListener('click', () => openTool('tasks'));
+
+// 主题选择器联动
+const themeSel = $('themeSelect');
+if (themeSel && window.CCSTheme) {
+  themeSel.value = window.CCSTheme.get();
+  themeSel.addEventListener('change', () => window.CCSTheme.set(themeSel.value));
+  frame.addEventListener('load', () => {
+    try { frame.contentWindow.postMessage({ type: 'CCS_SET_THEME', theme: window.CCSTheme.get() }, '*'); } catch (e) {}
+  });
+}
 
 /* 全局拖拽保护：从桌面拖文件/文件夹到门户（或跨 iframe 拖拽）时，
    不拦截的话浏览器会直接打开拖入的文件，整个工作台被顶掉 */

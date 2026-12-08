@@ -1,0 +1,211 @@
+/* =====================================================================
+ * 脆脆鲨·运营工作台 — 全站共享主题系统 (Single Source of Truth)
+ * 修改这里的变量，即可一键更新工作台首页与全部子工具页的整体配色风格
+ * ===================================================================== */
+
+:root,
+:root[data-theme="ocean"] {
+  --navy: #0E3A57;
+  --navy-2: #15496B;
+  --teal: #1BA3B8;
+  --teal-hover: #158A9C;
+  --coral: #B8423A;
+  --amber: #E08A2E;
+  --bg: #F2F7FA;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E3E8ED;
+  --line2: #EEF1F4;
+  --border: #E3E8ED;
+  --t1: #12212E;
+  --t2: #64748B;
+  --t3: #8797A6;
+  --text-main: #12212E;
+  --text-sub: #64748B;
+  --text-muted: #8797A6;
+  --ink: #12212E;
+  --primary: #1BA3B8;
+  --primary-hover: #158A9C;
+  --primary-soft: #E7F3F7;
+  --tint-blue: #E7F3F7;
+  --tint-red: #FBEDEA;
+  --tint-amber: #FCF2E2;
+  --danger: #B8423A;
+  --danger-soft: #FBEDEA;
+  --warning: #E08A2E;
+  --warning-soft: #FCF2E2;
+}
+
+/* 主题 2：极简商务灰 (Slate) */
+:root[data-theme="slate"] {
+  --navy: #1E293B;
+  --navy-2: #334155;
+  --teal: #2563EB;
+  --teal-hover: #1D4ED8;
+  --coral: #DC2626;
+  --amber: #D97706;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #E2E8F0;
+  --line2: #F1F5F9;
+  --border: #E2E8F0;
+  --t1: #0F172A;
+  --t2: #475569;
+  --t3: #94A3B8;
+  --text-main: #0F172A;
+  --text-sub: #475569;
+  --text-muted: #94A3B8;
+  --ink: #0F172A;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EFF6FF;
+  --tint-blue: #EFF6FF;
+  --tint-red: #FEF2F2;
+  --tint-amber: #FFFBEB;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --warning: #D97706;
+  --warning-soft: #FFFBEB;
+}
+
+/* 主题 3：森林青绿 (Forest) */
+:root[data-theme="forest"] {
+  --navy: #134E4A;
+  --navy-2: #115E59;
+  --teal: #0D9488;
+  --teal-hover: #0F766E;
+  --coral: #C2410C;
+  --amber: #D97706;
+  --bg: #F2FBF9;
+  --card: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --line: #D5EBE6;
+  --line2: #E8F5F2;
+  --border: #D5EBE6;
+  --t1: #102A28;
+  --t2: #4B6B68;
+  --t3: #7A9996;
+  --text-main: #102A28;
+  --text-sub: #4B6B68;
+  --text-muted: #7A9996;
+  --ink: #102A28;
+  --primary: #0D9488;
+  --primary-hover: #0F766E;
+  --primary-soft: #CCFBF1;
+  --tint-blue: #E6F7F4;
+  --tint-red: #FFF1EE;
+  --tint-amber: #FEF3C7;
+  --danger: #C2410C;
+  --danger-soft: #FFF1EE;
+  --warning: #D97706;
+  --warning-soft: #FEF3C7;
+}
+
+/* 主题 4：暗夜护眼 (Dark) */
+:root[data-theme="dark"] {
+  --navy: #0B1220;
+  --navy-2: #162236;
+  --teal: #22D3EE;
+  --teal-hover: #06B6D4;
+  --coral: #F87171;
+  --amber: #FBBF24;
+  --bg: #0F172A;
+  --card: #1E293B;
+  --card-bg: #1E293B;
+  --panel: #1E293B;
+  --line: #334155;
+  --line2: #273549;
+  --border: #334155;
+  --t1: #F1F5F9;
+  --t2: #CBD5E1;
+  --t3: #94A3B8;
+  --text-main: #F1F5F9;
+  --text-sub: #CBD5E1;
+  --text-muted: #94A3B8;
+  --ink: #F1F5F9;
+  --primary: #22D3EE;
+  --primary-hover: #06B6D4;
+  --primary-soft: rgba(34, 211, 238, 0.14);
+  --tint-blue: rgba(34, 211, 238, 0.12);
+  --tint-red: rgba(248, 113, 113, 0.14);
+  --tint-amber: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+}
+
+/* 暗夜模式下对白底局部元素的柔和适配 */
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: var(--card) !important;
+  color: var(--t1) !important;
+  border-color: var(--line) !important;
+}
+
+:root[data-theme="dark"] .btn:not(.primary):not(.btn-primary):not(.btn-success) {
+  background-color: #273549 !important;
+  color: var(--t1) !important;
+  border-color: var(--line) !important;
+}
+
+:root[data-theme="dark"] .btn.primary,
+:root[data-theme="dark"] .btn-primary {
+  color: #0B1220 !important;
+}
+
+:root[data-theme="dark"] thead th,
+:root[data-theme="dark"] .action-toolbar,
+:root[data-theme="dark"] .tab-group {
+  background-color: #162236 !important;
+  color: var(--t2) !important;
+}
+
+:root[data-theme="dark"] .tab-btn.active {
+  background-color: var(--card) !important;
+  color: var(--teal) !important;
+}
+
+:root[data-theme="dark"] tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-theme="dark"] .q-item:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* 兼容早期单文件工具（批量传图片 / 批量传广告 / 批量改日期）自动跟随主题色 */
+body.legacy-themed,
+[data-theme] #viewDateFix {
+  background: var(--bg) !important;
+  color: var(--t1) !important;
+}
+
+[data-theme] .back-bar,
+[data-theme] #picTool .tool-head,
+[data-theme] #picTool .header-bar,
+[data-theme] #picTool th {
+  background: var(--navy) !important;
+}
+
+[data-theme] #picTool .sidebar {
+  background: var(--navy) !important;
+}
+
+[data-theme] #picTool .page-card,
+[data-theme] #picTool .group-card {
+  background: var(--card) !important;
+  border-color: var(--line) !important;
+  color: var(--t1) !important;
+}
+
+[data-theme] #picTool .btn-blue {
+  background: var(--teal) !important;
+}
