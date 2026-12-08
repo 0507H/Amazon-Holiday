@@ -366,7 +366,20 @@ function renderKPIsAndSummary() {
     `${skuSummary}${levelASummary}${advice}`;
 }
 
-// ===== 图表渲染 =====
+// ===== 图表渲染（自动适配明暗主题） =====
+
+function getChartTheme() {
+  const isDark = document.documentElement.getAttribute('data-dark') === 'true';
+  return {
+    isDark,
+    text: isDark ? '#E2E8F0' : '#334155',
+    subText: isDark ? '#94A3B8' : '#64748B',
+    splitLine: isDark ? '#233046' : '#F1F5F9',
+    axisLine: isDark ? '#334155' : '#E2E8F0',
+    pieBorder: isDark ? '#131C2E' : '#FFFFFF',
+    exportBg: isDark ? '#131C2E' : '#FFFFFF'
+  };
+}
 
 function getChart(id) {
   if (!state.charts[id]) {
@@ -380,6 +393,18 @@ function resizeAllCharts() {
 }
 
 window.addEventListener('resize', resizeAllCharts);
+
+// 监听工作台切主题消息，实时重绘全部 ECharts 图表
+window.addEventListener('message', e => {
+  if (e && e.data && e.data.type === 'CCS_SET_THEME' && state.records.length) {
+    setTimeout(renderAllCharts, 40);
+  }
+});
+window.addEventListener('storage', e => {
+  if (e.key === 'ccs_workbench_theme' && state.records.length) {
+    setTimeout(renderAllCharts, 40);
+  }
+});
 
 function renderAllCharts() {
   renderReasonChart();
@@ -395,6 +420,7 @@ function renderAllCharts() {
 // 图1：退货原因排行
 function renderReasonChart() {
   const chart = getChart('reasonChart');
+  const ct = getChartTheme();
   const rows = state.filtered;
   const totalQty = rows.reduce((s, r) => s + r.qty, 0);
 
@@ -425,13 +451,13 @@ function renderReasonChart() {
                 <div style="margin-top:4px">退货件数：<b>${d.qty} 件</b>（占 ${pct(d.qty, totalQty)}）</div>`;
       }
     },
-    grid: { left: 16, right: 90, top: 14, bottom: 16, containLabel: true },
-    xAxis: { type: 'value', splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    grid: { left: 16, right: 95, top: 14, bottom: 16, containLabel: true },
+    xAxis: { type: 'value', axisLabel: { color: ct.subText }, splitLine: { lineStyle: { color: ct.splitLine } } },
     yAxis: {
       type: 'category',
       data: sorted.map(d => d.zh),
-      axisLabel: { fontSize: 12, color: '#334155' },
-      axisLine: { lineStyle: { color: '#e2e8f0' } }
+      axisLabel: { fontSize: 12, color: ct.text },
+      axisLine: { lineStyle: { color: ct.axisLine } }
     },
     series: [{
       type: 'bar',
@@ -447,7 +473,7 @@ function renderReasonChart() {
         show: true,
         position: 'right',
         fontSize: 12,
-        color: '#334155',
+        color: ct.text,
         formatter: p => `${p.value} 件 (${pct(p.value, totalQty)})`
       }
     }]
@@ -457,6 +483,7 @@ function renderReasonChart() {
 // 图2：退货责任归类
 function renderCategoryChart() {
   const chart = getChart('categoryChart');
+  const ct = getChartTheme();
   const map = {};
   state.filtered.forEach(r => {
     map[r.reasonCategory] = (map[r.reasonCategory] || 0) + r.qty;
@@ -471,14 +498,14 @@ function renderCategoryChart() {
 
   chart.setOption({
     tooltip: { trigger: 'item', formatter: '{b}：{c} 件 ({d}%)' },
-    legend: { bottom: 6, icon: 'circle', textStyle: { fontSize: 12 } },
+    legend: { bottom: 6, icon: 'circle', textStyle: { fontSize: 12, color: ct.text } },
     series: [{
       type: 'pie',
       radius: ['44%', '72%'],
       center: ['50%', '44%'],
       avoidLabelOverlap: true,
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-      label: { formatter: '{b}\n{d}%', fontSize: 12 },
+      itemStyle: { borderRadius: 6, borderColor: ct.pieBorder, borderWidth: 2 },
+      label: { formatter: '{b}\n{d}%', fontSize: 12, color: ct.text },
       data
     }]
   }, true);
@@ -487,6 +514,7 @@ function renderCategoryChart() {
 // 图3：每日退货趋势（可售 vs 不可售堆叠面积/柱状）
 function renderTrendChart() {
   const chart = getChart('trendChart');
+  const ct = getChartTheme();
   const dayMap = {};
   state.filtered.forEach(r => {
     if (!r.returnDateStr) return;
@@ -498,17 +526,19 @@ function renderTrendChart() {
 
   chart.setOption({
     tooltip: { trigger: 'axis' },
-    legend: { top: 0, right: 10, icon: 'roundRect' },
+    legend: { top: 0, right: 10, icon: 'roundRect', textStyle: { color: ct.text } },
     grid: { left: 16, right: 20, top: 36, bottom: 20, containLabel: true },
     xAxis: {
       type: 'category',
       data: days,
-      axisLine: { lineStyle: { color: '#cbd5e1' } }
+      axisLabel: { color: ct.subText },
+      axisLine: { lineStyle: { color: ct.axisLine } }
     },
     yAxis: {
       type: 'value',
       minInterval: 1,
-      splitLine: { lineStyle: { color: '#f1f5f9' } }
+      axisLabel: { color: ct.subText },
+      splitLine: { lineStyle: { color: ct.splitLine } }
     },
     series: [
       {
@@ -516,11 +546,11 @@ function renderTrendChart() {
         type: 'line',
         smooth: true,
         symbolSize: 7,
-        itemStyle: { color: '#2563eb' },
+        itemStyle: { color: '#38bdf8' },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(37,99,235,0.22)' },
-            { offset: 1, color: 'rgba(37,99,235,0.02)' }
+            { offset: 0, color: 'rgba(56,189,248,0.25)' },
+            { offset: 1, color: 'rgba(56,189,248,0.02)' }
           ])
         },
         data: days.map(d => dayMap[d].sellable + dayMap[d].unsellable)
@@ -539,6 +569,7 @@ function renderTrendChart() {
 // 图4：库存属性（货损结构）
 function renderDispositionChart() {
   const chart = getChart('dispositionChart');
+  const ct = getChartTheme();
   const map = {};
   state.filtered.forEach(r => {
     if (!map[r.dispZh]) map[r.dispZh] = { value: 0, color: r.dispColor };
@@ -550,13 +581,13 @@ function renderDispositionChart() {
 
   chart.setOption({
     tooltip: { trigger: 'item', formatter: '{b}：{c} 件 ({d}%)' },
-    legend: { bottom: 6, icon: 'circle', textStyle: { fontSize: 11.5 } },
+    legend: { bottom: 6, icon: 'circle', textStyle: { fontSize: 11.5, color: ct.text } },
     series: [{
       type: 'pie',
       radius: ['42%', '70%'],
       center: ['50%', '43%'],
-      itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
-      label: { formatter: '{d}%', fontSize: 12 },
+      itemStyle: { borderRadius: 6, borderColor: ct.pieBorder, borderWidth: 2 },
+      label: { formatter: '{d}%', fontSize: 12, color: ct.text },
       data
     }]
   }, true);
@@ -565,6 +596,7 @@ function renderDispositionChart() {
 // 图5：退货重灾区 Top 10（多维切换）
 function renderTopItemChart() {
   const chart = getChart('topItemChart');
+  const ct = getChartTheme();
   const dim = state.topDim;
   const rows = state.filtered;
   const totalQty = rows.reduce((s, r) => s + r.qty, 0);
@@ -612,11 +644,12 @@ function renderTopItemChart() {
       }
     },
     grid: { left: 16, right: 70, top: 14, bottom: 16, containLabel: true },
-    xAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    xAxis: { type: 'value', minInterval: 1, axisLabel: { color: ct.subText }, splitLine: { lineStyle: { color: ct.splitLine } } },
     yAxis: {
       type: 'category',
       data: sorted.map(d => d.key),
-      axisLabel: { fontSize: 12, color: '#334155' }
+      axisLabel: { fontSize: 12, color: ct.text },
+      axisLine: { lineStyle: { color: ct.axisLine } }
     },
     series: [{
       type: 'bar',
@@ -632,6 +665,7 @@ function renderTopItemChart() {
         show: true,
         position: 'right',
         fontSize: 12,
+        color: ct.text,
         formatter: '{c} 件'
       },
       data: sorted.map(d => d.qty)
@@ -642,6 +676,7 @@ function renderTopItemChart() {
 // 图6：商品运营级别退货分布
 function renderLevelChart() {
   const chart = getChart('levelChart');
+  const ct = getChartTheme();
   const map = {};
   state.filtered.forEach(r => {
     map[r.level] = (map[r.level] || 0) + r.qty;
@@ -652,12 +687,12 @@ function renderLevelChart() {
   chart.setOption({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     grid: { left: 16, right: 20, top: 24, bottom: 20, containLabel: true },
-    xAxis: { type: 'category', data: entries.map(e => e[0]) },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    xAxis: { type: 'category', data: entries.map(e => e[0]), axisLabel: { color: ct.text }, axisLine: { lineStyle: { color: ct.axisLine } } },
+    yAxis: { type: 'value', minInterval: 1, axisLabel: { color: ct.subText }, splitLine: { lineStyle: { color: ct.splitLine } } },
     series: [{
       type: 'bar',
       barMaxWidth: 42,
-      label: { show: true, position: 'top', formatter: '{c} 件' },
+      label: { show: true, position: 'top', color: ct.text, formatter: '{c} 件' },
       data: entries.map(([lv, val]) => ({
         value: val,
         itemStyle: {
@@ -672,6 +707,7 @@ function renderLevelChart() {
 // 图7：订购至退货周期分布
 function renderCycleChart() {
   const chart = getChart('cycleChart');
+  const ct = getChartTheme();
   const buckets = [
     { label: '0-7天', min: 0, max: 7, count: 0 },
     { label: '8-15天', min: 8, max: 15, count: 0 },
@@ -688,13 +724,13 @@ function renderCycleChart() {
   chart.setOption({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     grid: { left: 16, right: 20, top: 24, bottom: 20, containLabel: true },
-    xAxis: { type: 'category', data: buckets.map(b => b.label) },
-    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
+    xAxis: { type: 'category', data: buckets.map(b => b.label), axisLabel: { color: ct.text }, axisLine: { lineStyle: { color: ct.axisLine } } },
+    yAxis: { type: 'value', minInterval: 1, axisLabel: { color: ct.subText }, splitLine: { lineStyle: { color: ct.splitLine } } },
     series: [{
       type: 'bar',
       barMaxWidth: 40,
       itemStyle: { color: '#0ea5e9', borderRadius: [6, 6, 0, 0] },
-      label: { show: true, position: 'top', formatter: '{c} 件' },
+      label: { show: true, position: 'top', color: ct.text, formatter: '{c} 件' },
       data: buckets.map(b => b.count)
     }]
   }, true);
@@ -703,6 +739,7 @@ function renderCycleChart() {
 // 图8：买家备注高频反馈
 function renderCommentChart() {
   const chart = getChart('commentChart');
+  const ct = getChartTheme();
   const phraseMap = {};
   state.filtered.forEach(r => {
     if (!r.commentZh) return;
@@ -723,7 +760,7 @@ function renderCommentChart() {
         text: '当前筛选数据中暂无买家备注',
         left: 'center',
         top: 'middle',
-        textStyle: { color: '#94a3b8', fontSize: 13, fontWeight: 'normal' }
+        textStyle: { color: ct.subText, fontSize: 13, fontWeight: 'normal' }
       },
       xAxis: { show: false },
       yAxis: { show: false },
@@ -736,13 +773,13 @@ function renderCommentChart() {
     title: { show: false },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     grid: { left: 16, right: 56, top: 12, bottom: 16, containLabel: true },
-    xAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#f1f5f9' } } },
-    yAxis: { type: 'category', data: sorted.map(s => s[0]), axisLabel: { fontSize: 12 } },
+    xAxis: { type: 'value', minInterval: 1, axisLabel: { color: ct.subText }, splitLine: { lineStyle: { color: ct.splitLine } } },
+    yAxis: { type: 'category', data: sorted.map(s => s[0]), axisLabel: { fontSize: 12, color: ct.text }, axisLine: { lineStyle: { color: ct.axisLine } } },
     series: [{
       type: 'bar',
       barMaxWidth: 22,
       itemStyle: { color: '#14b8a6', borderRadius: [0, 5, 5, 0] },
-      label: { show: true, position: 'right', formatter: '{c} 次' },
+      label: { show: true, position: 'right', color: ct.text, formatter: '{c} 次' },
       data: sorted.map(s => s[1])
     }]
   }, true);

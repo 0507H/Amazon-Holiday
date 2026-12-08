@@ -252,10 +252,10 @@ body {
   display: flex;
 }
 
-/* 领导摘要横幅（对齐工作台深海蓝风格） */
+/* 领导摘要横幅（100% 跟随当前主题深色系，不再残留固定蓝绿） */
 .summary-banner {
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 70%, #1B5E85 100%);
-  color: #E8F0F6;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+  color: #F1F5F9;
   border-radius: var(--radius);
   padding: 16px 20px;
   margin-bottom: 14px;
@@ -433,9 +433,11 @@ body {
   margin-bottom: 18px;
 }
 
+/* 5 张 KPI 卡片统一干净底色，仅用顶部 3px 细色条 + 数字色区分重点 */
 .kpi-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
   border-radius: var(--radius);
   padding: 16px 18px;
   box-shadow: var(--shadow);
@@ -473,27 +475,24 @@ body {
 }
 
 .kpi-card.danger {
-  background: var(--danger-soft);
-  border-color: #F3D4CF;
+  border-top-color: var(--danger);
 }
 .kpi-card.danger .kpi-value {
   color: var(--danger);
 }
 
 .kpi-card.warning {
-  background: var(--warning-soft);
-  border-color: #F5E0BD;
+  border-top-color: var(--warning);
 }
 .kpi-card.warning .kpi-value {
-  color: #A06A18;
+  color: var(--warning);
 }
 
 .kpi-card.primary {
-  background: var(--primary-soft);
-  border-color: #CEE6EE;
+  border-top-color: var(--primary);
 }
 .kpi-card.primary .kpi-value {
-  color: var(--navy);
+  color: var(--primary);
 }
 
 /* 图表网格 */
