@@ -319,14 +319,19 @@ body > div[style*="max-width:1400px"] {
   color: var(--teal) !important;
 }
 
-/* 统一 4 个工具的内容区（18px 24px 像素级对齐） */
+/* 统一全站所有子页面的内容区边距（含现有全部工具及未来新增工具） */
+:root {
+  --page-pad: 18px 24px 36px;
+}
 #adTool main,
 #picTool .page,
 #dateFixTool .container,
-.return-wrap {
+.return-wrap,
+.wrap,
+.page-body {
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 18px 24px 32px !important;
+  padding: var(--page-pad) !important;
 }
 #picTool .page-card { margin-top: 0 !important; }
 
