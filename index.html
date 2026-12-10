@@ -127,6 +127,7 @@ a{text-decoration:none;color:inherit}
         <div class="row sub-row" data-tool="holiday" data-sub="stock"><span class="tx">库存消耗进度</span></div>
         <div class="lbl2">节奏</div>
         <div class="row sub-row" data-tool="holiday" data-sub="forecast"><span class="tx">销量预测</span></div>
+        <div class="row sub-row" data-tool="seasonal-forecast"><span class="tx">季节性销量预测</span></div>
         <div class="row sub-row" data-tool="holiday" data-sub="season"><span class="tx">节日日历</span></div>
         <div class="row sub-row" data-tool="holiday" data-sub="report"><span class="tx">日/周/月报</span></div>
         <div class="lbl2">设置</div>
@@ -176,7 +177,7 @@ a{text-decoration:none;color:inherit}
           <h2>欢迎回到脆脆鲨 · 运营工作台</h2>
           <p id="dateline">所有工具均在浏览器本地安全运行，点击下方卡片或左侧导航即可直达对应模块。</p>
         </div>
-        <div class="welcome-pill">已集成 5 个运营工具模块</div>
+        <div class="welcome-pill">已集成 6 个运营工具模块</div>
       </div>
 
       <div class="sec-title">工具中心</div>
@@ -238,6 +239,17 @@ a{text-decoration:none;color:inherit}
           </div>
           <div class="tool-desc">全维度追踪季节性产品销售趋势、库存消耗进度、广告效率与异常预警中心。</div>
         </div>
+
+        <div class="tool-card" data-tool="seasonal-forecast">
+          <div class="tool-card-top">
+            <div class="tool-ic" style="background:#9333EA">预</div>
+            <div>
+              <div class="tool-name">季节性销量预测 V2.2</div>
+              <div class="tool-cat">品类预测 · 清仓目标 · 样本库</div>
+            </div>
+          </div>
+          <div class="tool-desc">对比去年同期星期/黑五活动日节奏，预测全季销量、季末库存剩余与清仓日均目标。</div>
+        </div>
       </div>
     </section>
 
@@ -249,13 +261,14 @@ a{text-decoration:none;color:inherit}
 
 <script>
 const TOOLS = {
-  'pic-multi':       { file:'pic-multi.html',             title:'批量传图片', group:'工具中心' },
-  'ad-generator':    { file:'ad-generator.html',          title:'批量传广告', group:'工具中心' },
-  'date-fix':        { file:'date-fix.html',              title:'批量改日期', group:'工具中心' },
-  'return-analyzer': { file:'return-analyzer/index.html', title:'退货分析',   group:'工具中心' },
-  'holiday':         { file:'fba-dashboard.html',         title:'季节品跟进', group:'节日跟进' }
+  'pic-multi':         { file:'pic-multi.html',             title:'批量传图片',     group:'工具中心' },
+  'ad-generator':      { file:'ad-generator.html',          title:'批量传广告',     group:'工具中心' },
+  'date-fix':          { file:'date-fix.html',              title:'批量改日期',     group:'工具中心' },
+  'return-analyzer':   { file:'return-analyzer/index.html', title:'退货分析',       group:'工具中心' },
+  'holiday':           { file:'fba-dashboard.html',         title:'季节品跟进',     group:'节日跟进' },
+  'seasonal-forecast': { file:'seasonal-forecast.html',     title:'季节性销量预测', group:'节日跟进' }
 };
-const BUILD = '20261208-1810';
+const BUILD = '20261209-1905';
 
 const $ = (id) => document.getElementById(id);
 const nav = $('nav'), frame = $('toolFrame'), wrap = $('frameWrap'), dash = $('dash');

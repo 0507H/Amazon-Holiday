@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>季节性产品销量预测工具 V2.2</title>
+<script src="return-analyzer/vendor/xlsx.full.min.js"></script>
+<style>
+.topRow{display:grid;grid-template-columns:1.08fr 1fr;gap:16px;align-items:stretch;margin-bottom:14px}
+.topRow>*{margin-top:0!important}
+.topRow .col{display:flex;flex-direction:column;gap:16px;height:100%}
+.topRow .col>*{flex:1}
+.topRow>.panel{display:flex;flex-direction:column}
+.topRow>.panel .controls{flex:1;align-content:flex-start}
+.topRow>.panel .foot{margin-top:auto}
+.duo{display:grid;gap:16px;align-items:start;margin-top:16px}
+.duo.wide{grid-template-columns:1.55fr 1fr;align-items:stretch}
+.duo>*{margin-top:0!important}
+.duo.wide>.panel{height:100%;display:flex;flex-direction:column}
+.duo.wide>.panel>.tableWrap{flex:1;min-height:0}
+.duo.wide>.summaryGrid{height:100%;display:flex;flex-direction:column;gap:12px}
+.duo.wide>.summaryGrid>.panel{flex:1;margin-top:0}
+.duo>.summaryGrid{margin-top:0}
+@media(max-width:1100px){.topRow,.duo.wide{grid-template-columns:1fr}}
+.panel h2,.panel h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hl{font-size:20px;font-weight:820;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl small{font-size:10.5px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+
+:root{
+  --ink:#1f2a3a; --muted:#6b7a90; --line:rgba(15,23,42,.10);
+  --bg:#f4f8ff; --blue:#2563eb; --orange:#f97316; --green:#16a34a; --red:#dc2626; --amber:#d97706;
+  --glass:rgba(255,255,255,.72);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 640px at 6% -8%, rgba(59,130,246,.34), transparent 62%),
+    radial-gradient(760px 560px at 94% 2%, rgba(56,189,248,.26), transparent 62%),
+    radial-gradient(900px 700px at 50% 108%, rgba(129,140,248,.20), transparent 62%),
+    linear-gradient(180deg,#f7faff 0%,#eef4ff 52%,#e8f0fe 100%);
+  background-attachment:fixed;min-height:100vh;
+}
+body::after{
+  content:"";position:fixed;inset:-12%;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(420px 420px at 22% 62%, rgba(147,197,253,.42), transparent 66%),
+    radial-gradient(360px 360px at 78% 44%, rgba(125,211,252,.34), transparent 66%),
+    radial-gradient(430px 430px at 58% 86%, rgba(196,181,253,.26), transparent 68%);
+  filter:blur(26px);
+}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:auto;padding:28px 24px 70px}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+h1{font-size:24px;letter-spacing:-.5px;margin:0;font-weight:800;
+  background:linear-gradient(92deg,#0b1b3a 0%,#1d4ed8 62%,#3b82f6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px;margin-top:6px}
+.tag{font-size:11px;padding:6px 12px;border-radius:999px;background:rgba(37,99,235,.10);color:#1d4ed8;
+  border:1px solid rgba(37,99,235,.22);white-space:nowrap;backdrop-filter:blur(10px)}
+h2{font-size:15px;margin:0 0 12px}h3{font-size:13px;margin:0 0 10px}
+
+.glass,.upload,.panel,.kpi,.alert,.chart,.box{
+  background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.52));
+  border:1px solid rgba(37,99,235,.12);border-radius:16px;
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 10px 28px rgba(37,99,235,.08), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.upload{border-style:dashed;border-color:rgba(15,23,42,.16);padding:16px 18px;transition:.18s}
+.upload:hover{border-color:rgba(37,99,235,.42)}
+.upload.ready{border-style:solid;border-color:rgba(22,163,74,.45);background:linear-gradient(160deg,rgba(240,253,244,.9),rgba(255,255,255,.55))}
+.upload strong{font-size:13px}
+.upload p{font-size:11.5px;color:var(--muted);margin:5px 0 11px}
+.upload input{display:none}
+
+.btn{border:1px solid transparent;border-radius:10px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;
+  padding:9px 15px;font-size:12px;font-weight:650;cursor:pointer;transition:.16s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,42,58,.18)}
+.btn.orange{background:linear-gradient(135deg,#2563eb,#60a5fa);border-color:transparent;color:#fff}
+.btn.light{background:rgba(255,255,255,.75);color:#334155;border-color:rgba(15,23,42,.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.fileStatus{font-size:11px;color:var(--muted);margin-top:8px}
+.fileStatus.ok{color:#15803d;font-weight:650}
+.fileStatus.err{color:var(--red)}
+
+.panel{padding:16px 18px;margin-top:14px}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:14px 20px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.field input,.field select{height:36px;border:1px solid rgba(15,23,42,.14);border-radius:9px;padding:0 10px;
+  background:rgba(255,255,255,.9);color:var(--ink);font:13px inherit;min-width:112px;outline:none}
+.field input:focus,.field select:focus{border-color:rgba(37,99,235,.5);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.field input[type=number]{width:148px}.field input[type=date]{width:148px}
+.field input[type=range]{height:22px;padding:0;width:148px;accent-color:#2563eb;background:transparent;border:0}
+.rangeVal{font-weight:700;color:#1f2a3a;font-size:12px}
+.inlineNote{font-size:11px;color:var(--muted);max-width:260px}
+.actionRow{display:flex;gap:9px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.dashboard{display:none}.dashboard.show{display:block}
+
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{padding:13px 14px;min-height:100px}
+.kpi .label{font-size:11px;color:var(--muted)}
+.kpi .value{font-size:22px;font-weight:820;letter-spacing:-.6px;margin-top:5px;white-space:nowrap;color:#16202f}
+.kpi .desc{font-size:10.5px;color:#8494aa;margin-top:4px}
+
+.progressPanel{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.progressItem .top{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:8px}
+.track{height:10px;background:rgba(15,23,42,.07);border-radius:20px;overflow:hidden}
+.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.fill.orange{background:linear-gradient(90deg,#2563eb,#93c5fd)}
+.progressHint{font-size:10.5px;color:var(--muted);margin-top:7px}
+
+.alerts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.alert{padding:18px 20px 20px;min-height:158px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.alert::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:rgba(15,23,42,.12)}
+.alert.red::before{background:linear-gradient(180deg,#ef4444,#f87171)}
+.alert.amber::before{background:linear-gradient(180deg,#f59e0b,#fbbf24)}
+.alert.green::before{background:linear-gradient(180deg,#16a34a,#4ade80)}
+.alert.red{background:linear-gradient(160deg,rgba(254,242,242,.95),rgba(255,255,255,.55))}
+.alert.amber{background:linear-gradient(160deg,rgba(255,251,235,.95),rgba(255,255,255,.55))}
+.alert .head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+.alert .head .pill{font-size:11px;padding:4px 11px;font-weight:700}
+.alert p{font-size:12.5px;line-height:1.85;margin:10px 0 0;flex:1}
+.pill{font-size:10px;border-radius:999px;padding:3px 9px;background:rgba(15,23,42,.06);color:#64748b;white-space:nowrap}
+.pill.red{background:rgba(220,38,38,.10);color:#b91c1c}
+.pill.amber{background:rgba(217,119,6,.12);color:#92400e}
+.pill.green{background:rgba(22,163,74,.12);color:#15803d}
+
+
+.chartGrid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.chartGrid.single .chart{min-height:380px}
+.chart{padding:14px 13px 9px;min-width:0;position:relative}
+.chartTitle{font-size:13px;font-weight:750;margin:0 0 2px}
+.chartSub{font-size:10.5px;color:var(--muted);margin-bottom:8px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{fill:#94a3b8}
+.chart svg circle.point{stroke:#fff;stroke-width:1.2}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);padding:6px 3px 2px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+.cmpWrap{margin-top:12px}
+table.cmp{width:100%;border-collapse:collapse;font-size:11.5px;background:rgba(255,255,255,.55);border-radius:10px;overflow:hidden}
+table.cmp th,table.cmp td{padding:8px 10px;border-bottom:1px solid rgba(15,23,42,.07)}
+table.cmp th{background:#eff5ff;color:#2b4a86;font-size:10.5px}
+table.cmp td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+table.cmp td.muted{color:#94a3b8;font-weight:400}
+table.cmp tr:last-child td{border-bottom:0}
+.summaryGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.box{padding:15px 16px;min-width:0}
+
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th,td{padding:9px 10px;border-bottom:1px solid rgba(15,23,42,.07);text-align:left}
+th{background:#eff5ff;color:#2b4a86;font-size:10.5px;font-weight:700;position:sticky;top:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.tableWrap{overflow:auto;max-height:420px;border-radius:12px}
+.method{font-size:11px;color:var(--muted);line-height:1.85}
+.method b{color:#334155}
+.foot{font-size:10.5px;color:#8494aa;margin-top:14px;line-height:1.8}
+.empty{padding:36px 12px;text-align:center;color:var(--muted);font-size:12px}
+
+.verdict{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:20px 24px;border-radius:18px;margin-top:16px;
+  border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(20px);
+  box-shadow:0 12px 32px rgba(31,42,58,.10), inset 0 1px 0 rgba(255,255,255,.9);position:relative;overflow:hidden}
+.verdict::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 120px at 0% 0%,rgba(255,255,255,.55),transparent 70%);pointer-events:none}
+.verdict.red{background:linear-gradient(120deg,rgba(254,226,226,.95),rgba(255,245,245,.75))}
+.verdict.amber{background:linear-gradient(120deg,rgba(254,243,199,.95),rgba(255,251,240,.75))}
+.verdict.green{background:linear-gradient(120deg,rgba(220,252,231,.95),rgba(245,255,250,.75))}
+.verdict .vIcon{font-size:30px;line-height:1;flex:none}
+.verdict .vBody{flex:1;min-width:0}
+.verdict .vTitle{font-size:17px;font-weight:820;letter-spacing:-.3px}
+.verdict .vDesc{font-size:12.5px;color:#475569;margin-top:5px;line-height:1.75}
+.verdict .vNums{display:flex;gap:22px;flex:none}
+.verdict .vNum{text-align:right}
+.verdict .vNum b{display:block;font-size:20px;font-weight:820;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.verdict .vNum span{font-size:10.5px;color:#64748b}
+
+/* 样本库 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.8);border-radius:999px;
+  padding:7px 14px;font-size:12px;cursor:pointer;color:#334155;transition:.15s;display:flex;align-items:center;gap:7px}
+.chip:hover{background:rgba(37,99,235,.10);border-color:rgba(37,99,235,.35);transform:translateY(-1px)}
+.chip.on{background:rgba(37,99,235,.14);border-color:rgba(37,99,235,.45);color:#1d4ed8;font-weight:600}
+.chip small{color:var(--muted);font-size:10px}
+.chip .del{opacity:.45;font-size:13px}
+.chip .del:hover{opacity:1;color:#dc2626}
+.chip.empty{opacity:.7;cursor:default;border-style:dashed;background:transparent}
+.libRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.libRow input[type=text]{height:34px;border:1px solid rgba(15,23,42,.14);border-radius:9px;background:rgba(255,255,255,.9);
+  color:var(--ink);padding:0 11px;font:12.5px inherit;min-width:240px;outline:none}
+.libRow input[type=text]:focus{border-color:rgba(37,99,235,.5);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+
+/* 图表 hover */
+.chartTip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-118%);
+  background:rgba(255,255,255,.96);border:1px solid rgba(15,23,42,.10);border-radius:10px;
+  padding:9px 12px;font-size:11.5px;line-height:1.7;color:#1f2a3a;white-space:nowrap;
+  box-shadow:0 14px 32px rgba(31,42,58,.16);backdrop-filter:blur(10px);transition:opacity .12s;z-index:20;
+  min-width:136px;text-align:left}
+.chartTip b{display:block;font-size:11.5px;color:#0f172a;margin-bottom:3px}
+.chartTip .r{display:flex;justify-content:space-between;gap:16px}
+.chartTip .r span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.chartTip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1050px){.alerts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .wrap{padding:16px 13px 44px}
+  header{align-items:flex-start;flex-direction:column}
+  .uploads,.progressPanel,.chartGrid,.summaryGrid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}.alerts{grid-template-columns:1fr}
+  .actionRow{margin-left:0}
+}
+
+/* ===== Purple neon visual skin: presentation-only overrides ===== */
+:root{
+  color-scheme:dark;
+  --ink:#F3ECFA;
+  --muted:#B3A5C2;
+  --line:rgba(202,126,235,.18);
+  --bg:#0B0713;
+  --blue:#B52DEB;
+  --orange:#E945FF;
+  --green:#55D6A0;
+  --red:#FF718D;
+  --amber:#F3BD70;
+  --glass:rgba(27,17,42,.82);
+  --surface:#130C20;
+  --surface-2:#1B1228;
+  --purple:#B52DEB;
+  --purple-bright:#E945FF;
+  --purple-deep:#620075;
+}
+html{background:#0B0713;scrollbar-color:rgba(181,45,235,.55) #100a19}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(900px 620px at 8% -10%,rgba(98,0,117,.34),transparent 64%),
+    radial-gradient(760px 560px at 96% 5%,rgba(181,45,235,.20),transparent 64%),
+    radial-gradient(900px 700px at 52% 108%,rgba(233,69,255,.12),transparent 66%),
+    linear-gradient(180deg,#10091A 0%,#0B0713 54%,#080510 100%);
+  background-attachment:fixed;
+}
+body::after{
+  background:
+    radial-gradient(430px 430px at 20% 58%,rgba(181,45,235,.17),transparent 68%),
+    radial-gradient(390px 390px at 82% 38%,rgba(233,69,255,.12),transparent 68%),
+    radial-gradient(460px 460px at 58% 88%,rgba(98,0,117,.18),transparent 70%);
+  filter:blur(34px);
+}
+.wrap{max-width:1440px}
+header{border-bottom-color:rgba(202,126,235,.22)}
+h1{
+  background:linear-gradient(100deg,#F8EFFF 0%,#D88BF0 48%,#E945FF 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 28px rgba(181,45,235,.12);
+}
+.sub{color:#A99BB8}
+.tag{
+  color:#E7B9F6;background:rgba(181,45,235,.12);
+  border-color:rgba(202,126,235,.34);box-shadow:inset 0 0 18px rgba(181,45,235,.06);
+}
+h2,h3{color:#F3EAF9}
+.glass,.upload,.panel,.kpi,.alert,.chart,.box{
+  color:var(--ink);
+  background:linear-gradient(155deg,rgba(35,22,51,.94),rgba(18,11,29,.94));
+  border:1px solid rgba(190,105,224,.20);
+  border-radius:16px;
+  backdrop-filter:blur(22px) saturate(125%);
+  -webkit-backdrop-filter:blur(22px) saturate(125%);
+  box-shadow:0 12px 34px rgba(0,0,0,.28),0 0 24px rgba(98,0,117,.10),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.upload{border-style:dashed;border-color:rgba(202,126,235,.30);transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+.upload:hover{border-color:rgba(233,69,255,.72);box-shadow:0 0 0 1px rgba(233,69,255,.12),0 0 24px rgba(181,45,235,.13);transform:translateY(-1px)}
+.upload.ready{border-style:solid;border-color:rgba(85,214,160,.48);background:linear-gradient(155deg,rgba(23,55,49,.88),rgba(18,24,31,.94))}
+.upload strong{color:#F4EAFB}
+.upload p{color:#B3A5C2}
+.btn{
+  border:1px solid rgba(215,143,241,.34);border-radius:10px;
+  background:linear-gradient(135deg,#74149A 0%,#B52DEB 58%,#D94BF0 100%);
+  color:#fff;padding:9px 15px;font-weight:700;
+  box-shadow:0 5px 16px rgba(98,0,117,.22),inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .18s,border-color .18s,background .18s,box-shadow .18s,filter .18s;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(242,190,255,.75);box-shadow:0 7px 22px rgba(181,45,235,.30),0 0 18px rgba(233,69,255,.16);filter:brightness(1.08)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.96)}
+.btn.orange{background:linear-gradient(135deg,#8A159F,#D13DEB);color:#fff}
+.btn.light{background:rgba(42,27,58,.82);color:#E8D9F1;border-color:rgba(190,143,213,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.btn.light:hover{background:rgba(75,38,96,.82);border-color:rgba(233,69,255,.58);color:#fff}
+.btn:disabled{opacity:.38;filter:saturate(.45);box-shadow:none}
+.fileStatus{color:#A99BB8}
+.fileStatus.ok{color:#75DDB1}
+.fileStatus.err{color:#FF829A}
+.panel{padding:16px 18px}
+.field{color:#B9A9C7}
+.field input,.field select,.libRow input[type=text]{
+  color:#F5EDF9;background:rgba(10,7,17,.82);
+  border:1px solid rgba(183,128,204,.30);border-radius:9px;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.22);
+}
+.field input::placeholder,.libRow input[type=text]::placeholder{color:#80718D}
+.field input:focus,.field select:focus,.libRow input[type=text]:focus{
+  border-color:#C65BE8;box-shadow:0 0 0 3px rgba(181,45,235,.17),0 0 18px rgba(181,45,235,.12);
+}
+.field input[type=range]{accent-color:#D34CF0;background:transparent;border:0;box-shadow:none}
+.rangeVal{color:#E6B6F4}
+.inlineNote,.progressHint,.chartSub,.foot,.method{color:#A99BB8}
+.kpi{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,rgba(233,69,255,.65),transparent);opacity:.7}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(218,133,244,.42);box-shadow:0 14px 34px rgba(0,0,0,.32),0 0 24px rgba(181,45,235,.13)}
+.kpi .label{color:#B9A9C7}
+.kpi .value{color:#F8EFFF;text-shadow:0 0 18px rgba(233,69,255,.16)}
+.kpi .desc{color:#9484A2}
+.progressItem .top{color:#EDE2F4}
+.track{background:rgba(255,255,255,.085);box-shadow:inset 0 1px 3px rgba(0,0,0,.32)}
+.fill{background:linear-gradient(90deg,#8D21B6,#E945FF);box-shadow:0 0 12px rgba(233,69,255,.26)}
+.fill.orange{background:linear-gradient(90deg,#6F197F,#B52DEB);box-shadow:0 0 12px rgba(181,45,235,.20)}
+.alert{background:linear-gradient(155deg,rgba(35,22,51,.94),rgba(18,11,29,.94))}
+.alert.red{background:linear-gradient(155deg,rgba(66,25,43,.94),rgba(24,13,29,.96))}
+.alert.amber{background:linear-gradient(155deg,rgba(65,45,28,.90),rgba(24,15,29,.96))}
+.alert.green{background:linear-gradient(155deg,rgba(20,54,48,.90),rgba(17,17,30,.96))}
+.alert.red::before{background:linear-gradient(180deg,#FF718D,#C52B70)}
+.alert.amber::before{background:linear-gradient(180deg,#F3BD70,#C47A35)}
+.alert.green::before{background:linear-gradient(180deg,#55D6A0,#258E78)}
+.alert .head{color:#F5EAFB}
+.alert p{color:#C6B8D0}
+.pill{background:rgba(255,255,255,.08);color:#C7B8D1}
+.pill.red{background:rgba(255,113,141,.14);color:#FF9DAF}
+.pill.amber{background:rgba(243,189,112,.14);color:#F4CB91}
+.pill.green{background:rgba(85,214,160,.13);color:#8BE4BC}
+.chart{background:linear-gradient(155deg,rgba(30,20,45,.96),rgba(13,9,22,.96))}
+.chartTitle{color:#F1E5F8}
+.chart svg text{fill:#B8A9C5!important}
+.chart svg line{stroke:rgba(197,159,216,.20)}
+.chart svg circle.point{stroke:#251431;stroke-width:1.5}
+.legend{color:#B7A8C4}
+.cmpWrap{color:var(--ink)}
+table,table.cmp{color:#E9DFF0;background:rgba(11,7,19,.28)}
+th,table.cmp th{background:rgba(92,43,113,.34);color:#E8C5F4;border-bottom:1px solid rgba(202,126,235,.22)}
+td,table.cmp td{border-bottom:1px solid rgba(202,126,235,.12);color:#D9CDE2}
+td.muted,table.cmp td.muted{color:#9C8DA9}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(181,45,235,.10)}
+.tableWrap{border:1px solid rgba(190,143,213,.13);background:rgba(8,5,15,.22)}
+.box{background:linear-gradient(155deg,rgba(32,21,46,.94),rgba(16,10,26,.96))}
+.method b{color:#E8C5F4}
+.empty{color:#B4A4C1}
+.verdict{border-color:rgba(202,126,235,.22);background:linear-gradient(120deg,rgba(38,23,54,.96),rgba(17,11,27,.96));box-shadow:0 12px 32px rgba(0,0,0,.28),0 0 22px rgba(98,0,117,.12),inset 0 1px 0 rgba(255,255,255,.05)}
+.verdict::after{background:radial-gradient(400px 120px at 0% 0%,rgba(233,69,255,.10),transparent 70%)}
+.verdict.red{background:linear-gradient(120deg,rgba(66,25,43,.96),rgba(25,12,27,.96))}
+.verdict.amber{background:linear-gradient(120deg,rgba(65,45,28,.94),rgba(25,15,28,.96))}
+.verdict.green{background:linear-gradient(120deg,rgba(20,54,48,.94),rgba(15,17,29,.96))}
+.verdict .vTitle{color:#F6EAFB}
+.verdict .vDesc{color:#C6B8D0}
+.verdict .vNum b{color:#F6EAFB}
+.verdict .vNum span{color:#B3A5C2}
+.chip{border:1px solid rgba(190,143,213,.27);background:rgba(29,18,42,.88);color:#E7D9EF}
+.chip:hover{background:rgba(181,45,235,.16);border-color:rgba(233,69,255,.55);box-shadow:0 0 16px rgba(181,45,235,.12)}
+.chip.on{background:rgba(181,45,235,.22);border-color:rgba(233,69,255,.62);color:#F4D9FF;box-shadow:0 0 14px rgba(181,45,235,.14)}
+.chip small{color:#A99BB8}
+.chip .del:hover{color:#FF829A}
+.chip.empty{background:transparent;color:#A99BB8}
+.chartTip{background:rgba(20,12,30,.97);border:1px solid rgba(202,126,235,.34);color:#F0E5F7;box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 18px rgba(181,45,235,.13)}
+.chartTip b{color:#F8EFFF}
+.chartTip .r{color:#D6C8DF}
+input,select,button{accent-color:#C64CEB}
+button:focus-visible,label.btn:focus-visible{outline:2px solid #E945FF;outline-offset:3px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#100a19}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#76218D,#B52DEB);border:2px solid #100a19;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#A52BC5,#E945FF)}
+@media(max-width:760px){
+  .wrap{padding:16px 13px 44px}
+  .kpi .value{font-size:20px}
+  .verdict{align-items:flex-start;flex-wrap:wrap;padding:17px}
+  .verdict .vNums{width:100%;justify-content:flex-start;gap:18px}
+  .verdict .vNum{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+
+/* ===== Softer low-saturation purple skin ===== */
+:root{
+  --ink:#EEE8F3; --muted:#B7ACBF; --line:rgba(184,145,202,.14);
+  --blue:#A985B8; --orange:#C39ACD; --purple:#A985B8; --purple-bright:#C7A6D1;
+}
+html{background:#100D16;scrollbar-color:rgba(151,119,165,.48) #100D16}
+body{
+ background:
+  radial-gradient(900px 620px at 8% -10%,rgba(106,77,125,.20),transparent 66%),
+  radial-gradient(760px 560px at 96% 5%,rgba(142,105,157,.13),transparent 66%),
+  radial-gradient(900px 700px at 52% 108%,rgba(122,96,143,.10),transparent 68%),
+  linear-gradient(180deg,#17121D 0%,#100D16 54%,#0D0A12 100%);
+}
+body::after{background:radial-gradient(430px 430px at 20% 58%,rgba(151,119,165,.10),transparent 70%),radial-gradient(390px 390px at 82% 38%,rgba(181,145,195,.08),transparent 70%),radial-gradient(460px 460px at 58% 88%,rgba(106,77,125,.10),transparent 72%);filter:blur(38px)}
+h1{background:linear-gradient(100deg,#F2ECF5 0%,#CDB9D5 52%,#B99AC5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.tag{color:#D7C5DF;background:rgba(151,119,165,.09);border-color:rgba(184,145,202,.20);box-shadow:none}
+.glass,.upload,.panel,.kpi,.alert,.chart,.box{background:linear-gradient(155deg,rgba(37,30,45,.96),rgba(24,19,30,.96));border-color:rgba(184,145,202,.15);box-shadow:0 10px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035)}
+.upload{border-color:rgba(184,145,202,.22)}
+.upload:hover{border-color:rgba(194,160,207,.48);box-shadow:0 0 0 1px rgba(194,160,207,.07),0 6px 18px rgba(0,0,0,.18)}
+.btn{background:linear-gradient(135deg,#70577D,#92739F 58%,#A98AB4);border-color:rgba(210,187,219,.24);box-shadow:0 4px 12px rgba(0,0,0,.18);}
+.btn:hover{border-color:rgba(220,202,227,.48);box-shadow:0 6px 16px rgba(0,0,0,.24);filter:brightness(1.04)}
+.btn.orange{background:linear-gradient(135deg,#81648D,#A184AD);}
+.btn.light{background:rgba(49,39,58,.88);color:#E4DAE9;border-color:rgba(184,145,202,.20);box-shadow:none}
+.field input,.field select,.libRow input[type=text]{background:rgba(15,12,19,.86);border-color:rgba(184,145,202,.22)}
+.field input:focus,.field select:focus,.libRow input[type=text]:focus{border-color:#B99AC5;box-shadow:0 0 0 3px rgba(169,133,184,.12)}
+.field input[type=range]{accent-color:#B99AC5}.rangeVal{color:#D3C0DC}
+.kpi::before{background:linear-gradient(180deg,transparent,rgba(194,160,207,.45),transparent);opacity:.55}
+.kpi:hover{border-color:rgba(194,160,207,.30);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.kpi .value{text-shadow:none}
+.fill{background:linear-gradient(90deg,#80658D,#B49AC0);box-shadow:none}
+.fill.orange{background:linear-gradient(90deg,#766080,#A88DB3);box-shadow:none}
+.chip{border-color:rgba(184,145,202,.20);background:rgba(39,31,47,.88)}
+.chip:hover{background:rgba(169,133,184,.12);border-color:rgba(194,160,207,.38);box-shadow:none}
+.chip.on{background:rgba(169,133,184,.18);border-color:rgba(194,160,207,.42);color:#F0E7F3;box-shadow:none}
+.chartTip{border-color:rgba(184,145,202,.24);box-shadow:0 12px 28px rgba(0,0,0,.36)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#66516F,#92799D);border-color:#100D16}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#80688B,#A78CB2)}
+
+
+/* V2.2：折线图区分色系与库存清仓目标卡片 */
+.legend{color:#C8BDCF;gap:14px 18px}
+.legend i{height:4px;width:19px}
+.chart svg text{fill:#C7BDCE!important;font-size:10.5px}
+.chart svg line{stroke:rgba(201,181,213,.22)}
+.chart svg path{filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}
+.chart svg circle.point{stroke:#211829;stroke-width:1.8}
+.paceCard{margin:0 0 14px;padding:14px 16px;border-radius:13px;border:1px solid rgba(184,145,202,.22);background:linear-gradient(145deg,rgba(45,34,53,.82),rgba(28,22,35,.88));}
+.paceCard.paceUp{border-color:rgba(245,158,66,.42);background:linear-gradient(145deg,rgba(76,49,35,.42),rgba(35,25,34,.92))}
+.paceCard.paceDown{border-color:rgba(56,189,248,.36);background:linear-gradient(145deg,rgba(27,57,69,.38),rgba(31,24,39,.92))}
+.paceCard.paceNeutral{border-color:rgba(52,211,153,.28)}
+.paceHead{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#F1EAF5;font-size:13px}
+.paceHead span{color:#A7F3D0;font-size:15px;font-weight:800;white-space:nowrap}
+.paceUp .paceHead span{color:#FBC58A}
+.paceDown .paceHead span{color:#7DD3FC}
+.paceStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.paceStats>div{padding:9px 11px;border-radius:9px;background:rgba(255,255,255,.045)}
+.paceStats strong{display:block;color:#F4ECF7;font-size:21px;font-variant-numeric:tabular-nums}
+.paceStats small{display:block;color:#B8A9C4;font-size:10px;margin-top:2px}
+.paceCard p{font-size:11.5px;line-height:1.85;color:#E1D5E8;margin:11px 0 5px}
+.paceFoot{display:block;color:#A99BB8;font-size:10px;line-height:1.7}
+@media(max-width:640px){.paceStats{grid-template-columns:1fr 1fr}.paceHead{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>季节性产品销量预测工具</h1><div class="sub">品类整体视角｜看销售进度、季节节奏、季末结果预估，以及滞销/断货风险</div></div>
+ <div class="tag">品类级预测 · 版本 2.2（多色趋势图 + 季末清仓目标）</div>
+</header>
+
+<div class="topRow">
+<div class="col">
+<section class="uploads">
+ <div class="upload" id="upLast">
+  <strong>① 去年同期品类日销售数据</strong>
+  <p>必需字段：日期、销量。建议覆盖完整销售季；可包含销售额。支持 XLSX / XLS / CSV。</p>
+  <label class="btn" for="lastFile">上传去年数据</label><input id="lastFile" type="file" accept=".xlsx,.xls,.csv">
+  <div class="fileStatus" id="lastStatus">尚未上传</div>
+ </div>
+ <div class="upload" id="upNow">
+  <strong>② 今年品类每日实际销售数据</strong>
+  <p>必需字段：日期、销量。可以是 SKU 明细，工具会按日期汇总为整个品类大盘；也可以直接上传品类日汇总。</p>
+  <label class="btn orange" for="nowFile">上传今年数据</label><input id="nowFile" type="file" accept=".xlsx,.xls,.csv">
+  <div class="fileStatus" id="nowStatus">尚未上传</div>
+ </div>
+</section>
+<section class="panel" id="libPanel">
+ <h3>内置样本库 <span style="font-weight:400;color:var(--muted);font-size:11px">去年数据只需要录一次，之后一键取用，不用每次上传</span></h3>
+ <div class="chips" id="sampleChips"></div>
+ <div class="libRow">
+  <input id="sampleName" type="text" placeholder="给当前去年数据起个名字，如：圣诞节 2025">
+  <button class="btn light" id="saveSample">存为样本</button>
+  <button class="btn light" id="exportSamples">导出样本包</button>
+  <label class="btn light" for="importSamples">导入样本包</label>
+  <input id="importSamples" type="file" accept=".json" hidden>
+  <span class="fileStatus" id="libStatus"></span>
+ </div>
+</section>
+</div>
+<section class="panel">
+ <h3>预测范围与参数</h3>
+ <div class="controls">
+  <label class="field">预测年份<input id="year" type="number" min="2000" max="2100" value="2026"></label>
+  <label class="field">销售季开始日期<input id="seasonStart" type="date" value="2026-10-01"></label>
+  <label class="field">销售季结束日期<input id="seasonEnd" type="date" value="2026-12-31"></label>
+  <label class="field">当前品类 FBA 可售库存（件，可选）<input id="stock" type="number" min="0" step="1" placeholder="不填则不测算断货"></label>
+  <label class="field">趋势跟随度 <span class="rangeVal" id="trendV">70%</span><input id="trend" type="range" min="0" max="100" step="5" value="70"></label>
+  <label class="field">历史曲线平滑 <span class="rangeVal" id="smoothV">低</span><input id="smooth" type="range" min="0" max="3" step="1" value="1"></label>
+  <label class="field">整体增长调整 <span class="rangeVal" id="growthV">1.00×</span><input id="growth" type="range" min="0.5" max="2" step="0.05" value="1"></label>
+  <label class="field">滞销预警阈值 <span class="rangeVal" id="slowV">低于去年 85%</span><input id="slow" type="range" min="60" max="100" step="5" value="85"></label>
+  <div class="actionRow"><button class="btn" id="runBtn">生成大盘分析</button><button class="btn light" id="templateBtn">下载数据模板</button><button class="btn light" id="exportBtn" disabled>导出预测明细</button></div>
+ </div>
+ <div class="foot">提示：库存只用于估算“按当前可售库存、不考虑补货时是否会提前耗尽”，不计算采购量、在途或补货建议。请确保上传的是同一品类、同一销量口径的数据。</div>
+</section>
+</div>
+<div class="dashboard" id="dashboard">
+ <section class="kpis">
+  <div class="kpi"><div class="label">今年截至数据日累计销量</div><div class="value" id="vSold">—</div><div class="desc" id="dSold">今年实际销量</div></div>
+  <div class="kpi"><div class="label">去年同期截至同一天销量</div><div class="value" id="vLastSold">—</div><div class="desc" id="dLastSold">去年同季同日期累计</div></div>
+  <div class="kpi"><div class="label">今年较去年同期增长</div><div class="value" id="vToDateYoY">—</div><div class="desc">同一季节日累计销量同比</div></div>
+  <div class="kpi"><div class="label">今年销售进度</div><div class="value" id="vThisProgress">—</div><div class="desc">今年已售 / 今年预计全季销量</div></div>
+  <div class="kpi"><div class="label">去年同期销售进度</div><div class="value" id="vLastProgress">—</div><div class="desc">去年同期累计 / 去年全季销量</div></div>
+  <div class="kpi"><div class="label">预计今年全季销量</div><div class="value" id="vForecast">—</div><div class="desc" id="dForecast">实际累计 + 剩余预测</div></div>
+ </section>
+ <section class="chartGrid single">
+  <div class="chart"><div class="chartTitle">每日销量节奏与库存规划</div><div class="chartSub">去年同星期对齐（黑五/网一按活动日对齐） / 今年实际 / 今年预测 · 悬停查看数值</div><div class="legend"><span><i style="background:#A1A1AA"></i>去年同期</span><span><i style="background:#38BDF8"></i>今年实际</span><span><i style="background:#F59E0B"></i>需求预测</span><span><i style="background:#34D399"></i>库存清仓目标</span><span><i style="background:#C084FC"></i>库存不足时的可售规划</span></div><div id="dailyChart"></div></div>
+ </section>
+ <section class="panel">
+  <h2>今年 vs 去年同期：销售进度对照<span class="hl" id="hlProg"></span></h2>
+  <div class="progressPanel">
+   <div class="progressItem"><div class="top"><span>今年销售进度</span><b id="thisProgressLabel">—</b></div><div class="track"><div class="fill" id="thisProgressBar" style="width:0%"></div></div><div class="progressHint" id="thisProgressHint">今年截至数据日累计销量 / 今年预计全季销量</div></div>
+   <div class="progressItem"><div class="top"><span>去年同期销售进度</span><b id="lastProgressLabel">—</b></div><div class="track"><div class="fill orange" id="lastProgressBar" style="width:0%"></div></div><div class="progressHint" id="lastProgressHint">去年同一季节日累计销量 / 去年全季销量</div></div>
+  </div>
+  <div class="foot" id="paceText">—</div>
+ </section>
+<div class="duo wide">
+ <section class="panel" id="inventoryPanel"><h2>库存消耗与季末风险判断<span class="hl" id="hlStock"></span></h2><div id="inventorySummary" class="method">填写当前品类 FBA 可售库存后，显示预计消耗进度、预计卖完日期、季节回落节点库存和季末剩余/缺口。</div></section>
+ <section class="summaryGrid">
+  <div class="box"><h3>销售阶段判断</h3><div id="phaseSummary" class="method"></div></div>
+  <div class="box"><h3>模型计算口径</h3><div id="formulaSummary" class="method"></div></div>
+ </section>
+</div>
+ <section class="alerts" id="alerts"></section>
+<div class="duo wide">
+ <section class="panel"><h2>按周销售汇总与预测<span class="hl" id="hlWeek"></span></h2><div class="tableWrap" id="weeklyTable"></div></section>
+ <section class="panel"><h2>运营需要关注的日期<span class="hl" id="hlDaily"></span></h2><div class="method" style="margin-bottom:8px">只列出与去年同期差异明显、或未来预测销量较高的日期，帮助定位异常波动；完整逐日预测可通过上方按钮导出。</div><div class="tableWrap" id="dailyTable"></div></section>
+</div>
+</div>
+
+</div>
+
+<div class="panel" id="emptyState"><div class="empty">请先上传去年同期和今年截至目前的品类日销售数据，再点击“生成大盘分析”。</div></div>
+<div class="foot">数据口径说明：本工具按“日期”汇总所有行的销量，得到品类整体日销。若文件包含 SKU 明细，会将同一天所有 SKU 的销量相加。缺失日期默认按 0 件处理，因此请确认上传数据覆盖了完整日期范围；如果缺失日期代表未导出而非零销售，需要先补齐数据。预测为基于去年同星期季节曲线、黑五/网一活动日对齐和今年当前销售水平的趋势估算，不是销量承诺。单年数据无法证明模型准确率，建议用至少两年历史日销做滚动回测。</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const state={last:null,now:null,result:null};
+const fmt=n=>Math.round(n||0).toLocaleString('en-US');
+const pct=n=>(n*100).toFixed(1)+'%';
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dateText=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const daysBetween=(a,b)=>Math.round((b-a)/86400000);
+const num=v=>{const x=parseFloat(String(v??'').replace(/[,$¥￥€£\s]/g,''));return Number.isFinite(x)?x:0};
+const norm=s=>String(s??'').toLowerCase().replace(/[（(][^）)]*[）)]/g,'').replace(/[\s\-_·:：\/\\|,，.。*#%¥$€£"']/g,'');
+const aliases={date:['日期','date','时间','day'],units:['销量','销售量','销售数量','数量','件数','units','qty','quantity'],sales:['销售额','销售金额','营收','sales','revenue','amount'],sku:['sku','msku','asin','商品编码'],name:['产品名称','商品名称','品名','title','name']};
+function match(h){const s=norm(h);for(const k in aliases)if(aliases[k].some(a=>s===a||s.startsWith(a)||s.endsWith(a)))return k;return null}
+function parseDate(v,defaultYear){
+ if(v instanceof Date&&!isNaN(v))return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+ if(typeof v==='number'&&v>1000&&v<100000){const d=new Date(Date.UTC(1899,11,30)+v*86400000);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+ const s=String(v??'').trim();if(!s)return null;
+ let m=s.match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+ m=s.match(/^(\d{1,2})[-/.月](\d{1,2})日?$/);if(m)return new Date(defaultYear,+m[1]-1,+m[2]);
+ const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+function parseCSV(text){
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(c==='"'&&q&&n==='"'){cell+='"';i++}else if(c==='"'){q=!q}else if(c===','&&!q){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+ row.push(cell);if(row.some(x=>x!==''))rows.push(row);return rows;
+}
+async function readFile(file,defaultYear){
+ const ext=file.name.toLowerCase().split('.').pop();let matrix;
+ if(ext==='csv'){const text=await file.text();matrix=parseCSV(text);if(text.charCodeAt(0)===0xFEFF)matrix[0][0]=matrix[0][0].replace(/^\uFEFF/,'')}
+ else{
+  if(!window.XLSX)throw new Error('Excel解析组件未加载。请检查网络后刷新页面，或改用 CSV 文件。');
+  const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true});
+  let best=null,bestScore=-1;
+  for(const sn of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true});let h=0,sc=-1;
+   for(let i=0;i<Math.min(15,a.length);i++){const c=(a[i]||[]).filter(x=>match(x)).length;if(c>sc){sc=c;h=i}}
+   const score=(sc>=2?100000:0)+a.length;if(score>bestScore){bestScore=score;best={a,h}}
+  }if(!best)throw new Error('没有读取到工作表');matrix=best.a;
+  const headerRow=best.h;matrix=matrix.slice(headerRow);
+ }
+ if(!matrix||matrix.length<2)throw new Error('文件没有可用数据行');
+ const headers=matrix[0].map(x=>String(x??'')),map={};
+ headers.forEach((h,i)=>{const k=match(h);if(k&&!Object.hasOwn(map,k))map[k]=i});
+ if(map.date===undefined||map.units===undefined)throw new Error('未识别到必需列，请确认表头包含“日期”和“销量/数量/Units/QTY”');
+ const out=[];
+ for(let i=1;i<matrix.length;i++){const r=matrix[i];const d=parseDate(r[map.date],defaultYear);if(!d)continue;
+  out.push({date:d,units:Math.max(0,num(r[map.units])),sales:map.sales===undefined?0:num(r[map.sales])});
+ }
+ if(!out.length)throw new Error('没有识别到有效日期和销量记录');
+ return out;
+}
+function aggregate(rows,start,end,year,sourceYear){
+ const m=new Map();for(const r of rows){
+  if(r.date.getFullYear()!==sourceYear)continue;
+  const d=new Date(sourceYear,r.date.getMonth(),r.date.getDate());
+  if(d<start||d>end)continue;const k=dateText(d);m.set(k,(m.get(k)||0)+r.units);
+ }
+ const arr=[];for(let d=new Date(start);d<=end;d=addDays(d,1))arr.push({date:new Date(d),k:dateText(d),v:m.get(dateText(d))||0});
+ return arr;
+}
+function sum(a){return a.reduce((s,x)=>s+x.v,0)}
+function thanksgiving(year){const d=new Date(year,10,1);const offset=(4-d.getDay()+7)%7;return new Date(year,10,1+offset+21)}
+function eventComparableDate(currentDate,priorYear){
+ const y=currentDate.getFullYear(),thu=thanksgiving(y),bf=addDays(thu,1),cm=addDays(thu,4);
+ const pThu=thanksgiving(priorYear),pBf=addDays(pThu,1),pCm=addDays(pThu,4);
+ const dayDiff=(a,b)=>daysBetween(b,a);
+ const bfOffset=dayDiff(currentDate,bf),cmOffset=dayDiff(currentDate,cm);
+ if(bfOffset>=-1&&bfOffset<=1)return addDays(pBf,bfOffset);
+ if(cmOffset>=-1&&cmOffset<=2)return addDays(pCm,cmOffset);
+ return null;
+}
+function buildDailyLookup(rows,year){
+ const m=new Map();for(const r of rows){if(r.date.getFullYear()!==year)continue;const k=dateText(r.date);m.set(k,(m.get(k)||0)+r.units)}return m;
+}
+function comparableLastValue(currentDate,priorYear,lookup){
+ const eventDate=eventComparableDate(currentDate,priorYear);
+ if(eventDate){const ek=dateText(eventDate);if(lookup.has(ek))return {date:eventDate,value:lookup.get(ek),type:'节日对齐'};}
+ for(let distance=0;distance<=3;distance++){
+  const candidates=distance===0?[0]:[-distance,distance];
+  for(const delta of candidates){const d=addDays(new Date(currentDate.getFullYear()-1,currentDate.getMonth(),currentDate.getDate()),delta);if(d.getDay()===currentDate.getDay()){
+   const k=dateText(d);if(lookup.has(k))return {date:d,value:lookup.get(k),type:'星期对齐'};
+  }}
+ }
+ const fallback=new Date(priorYear,currentDate.getMonth(),currentDate.getDate());
+ return {date:fallback,value:lookup.get(dateText(fallback))||0,type:'日期兜底'};
+}
+function smoothSameWeekday(arr,level){
+ let out=arr.map(x=>({...x}));
+ for(let pass=0;pass<level;pass++){const prev=out.map(x=>x.v);out=out.map((x,i)=>{const left=prev[i-7]===undefined?prev[i]:prev[i-7],right=prev[i+7]===undefined?prev[i]:prev[i+7];return {...x,v:(left+2*prev[i]+right)/4};});}
+ return out;
+}
+function windowRatio(cur,last,endIndex,n){
+ const a=Math.max(0,endIndex-n+1),c=cur.slice(a,endIndex+1),l=last.slice(a,endIndex+1);
+ const lc=avg(l.map(x=>x.v)),cc=avg(c.map(x=>x.v));
+ return lc>0?cc/lc:null;
+}
+function chartSVG(series,labels,opts){
+ const W=(opts&&opts.w)||650,H=(opts&&opts.h)||235,L=(opts&&opts.l)||48,R=12,T=12,B=(opts&&opts.b)||28,N=Math.max(1,series[0].values.length-1);
+ const max=Math.max(1,...series.flatMap(s=>s.values.filter(v=>v!==null&&Number.isFinite(v))))*1.08;
+ const x=i=>L+i*(W-L-R)/N,y=v=>H-B-(v/max)*(H-T-B);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" data-w="${W}" data-h="${H}" data-l="${L}" data-b="${B}" role="img">`;
+ for(let j=0;j<=4;j++){const v=max*j/4,yy=y(v);svg+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="rgba(15,23,42,.07)"/><text x="${L-7}" y="${yy+3}" text-anchor="end" font-size="10" fill="#94a3b8">${Math.round(v).toLocaleString()}</text>`}
+ const step=Math.max(1,Math.ceil(labels.length/7));labels.forEach((l,i)=>{const last=i===labels.length-1;if(i%step===0||last)svg+=`<text x="${x(i)}" y="${H-8}" text-anchor="${last?'end':'middle'}" font-size="10" fill="#94a3b8">${l.slice(5)}</text>`});
+ for(const s of series){let path='',open=false;s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v)){open=false;return}path+=(open?' L':' M')+x(i)+','+y(v);open=true});svg+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.width||2.4}" stroke-dasharray="${s.dash||''}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(!s.dash)s.values.forEach((v,i)=>{if(v===null||!Number.isFinite(v))return;svg+=`<circle class="point" cx="${x(i)}" cy="${y(v)}" r="3.1" fill="${s.color}"><title>${labels[i]} · ${s.name}：${Math.round(v).toLocaleString()} 件</title></circle>`})}
+ svg+=`<g class="hlayer" opacity="0"><line class="hline" y1="${T}" y2="${H-B}" stroke="rgba(15,23,42,.35)" stroke-dasharray="4 3"/><circle class="hd" r="4"/><circle class="hd" r="4"/><circle class="hd" r="4"/></g><rect class="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" style="cursor:crosshair"/>`;
+ return svg+'</svg>';
+}
+function table(headers,rows){return `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${i>0?'num':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function smoothDaily(arr,level){
+ let out=arr.map(x=>({...x}));
+ for(let pass=0;pass<level;pass++){
+  const prev=out.map(x=>x.v);
+  out=out.map((x,i)=>({...x,v:i===0||i===out.length-1?prev[i]:(prev[i-1]+2*prev[i]+prev[i+1])/4}));
+ }
+ return out;
+}
+function analyze(){
+ if(!state.last||!state.now){alert('请先上传去年同期和今年实际销售数据。');return}
+ const year=Number($('#year').value),start=new Date($('#seasonStart').value+'T00:00:00'),end=new Date($('#seasonEnd').value+'T00:00:00');
+ if(!year||isNaN(start)||isNaN(end)||end<start){alert('请检查预测年份、销售季开始和结束日期。');return}
+ const lastStart=new Date(year-1,start.getMonth(),start.getDate()),lastEnd=new Date(year-1,end.getMonth(),end.getDate());
+ const lastRaw=aggregate(state.last,lastStart,lastEnd,year-1,year-1);
+ const lastLookup=buildDailyLookup(state.last,year-1);
+ const nowSeason=aggregate(state.now,start,end,year,year);
+ const comparable=nowSeason.map(x=>{const m=comparableLastValue(x.date,year-1,lastLookup);return {...x,refDate:m.date,refValue:m.value,alignType:m.type}});
+ const smoothLevel=Number($('#smooth').value);
+ const last=smoothSameWeekday(comparable.map(x=>({...x,v:x.refValue})),smoothLevel);
+ const actualDates=state.now.filter(r=>r.date.getFullYear()===year).map(r=>new Date(year,r.date.getMonth(),r.date.getDate())).filter(d=>d>=start&&d<=end);
+ if(!actualDates.length){alert('今年数据中没有落在所选销售季内的记录，请检查年份和日期范围。');return}
+ let dataEnd=new Date(Math.max(...actualDates.map(d=>d.getTime())));if(dataEnd>end)dataEnd=end;
+ const endIndex=Math.max(0,Math.min(nowSeason.length-1,daysBetween(start,dataEnd)));
+ const actual=nowSeason.slice(0,endIndex+1),sold=sum(actual),lastTotal=sum(lastRaw),lastToDate=sum(comparable.slice(0,endIndex+1).map(x=>({v:x.refValue})));
+ const rCum=lastToDate>0?sold/lastToDate:null;
+ const ratios=[{name:'累计同比',r:rCum,w:.4},{name:'近7日',r:windowRatio(nowSeason,last,endIndex,7),w:.3},{name:'近14日',r:windowRatio(nowSeason,last,endIndex,14),w:.2},{name:'近28日',r:windowRatio(nowSeason,last,endIndex,28),w:.1}].filter(x=>x.r!==null&&Number.isFinite(x.r));
+ if(!ratios.length){alert('去年同期对应时段没有可用销量，无法计算趋势系数。请补充去年同期数据。');return}
+ const raw=ratios.reduce((s,x)=>s+x.r*x.w,0)/ratios.reduce((s,x)=>s+x.w,0);
+ const sensitivity=Number($('#trend').value)/100,growth=Number($('#growth').value);
+ const trendFactor=Math.max(.25,Math.min(3,1+(raw-1)*sensitivity))*growth;
+ const future=comparable.slice(endIndex+1).map(x=>({date:x.date,k:x.k,v:x.refValue*trendFactor,refDate:x.refDate,alignType:x.alignType}));
+ const forecast=sold+sum(future),remaining=sum(future),yoy=lastTotal?forecast/lastTotal-1:null;
+ const dailyActual=nowSeason.map((x,i)=>i<=endIndex?x.v:null);
+ const dailyForecast=nowSeason.map((x,i)=>i<=endIndex?null:(comparable[i].refValue*trendFactor));
+ const peak=future.reduce((a,b)=>b.v>a.v?b:a,future[0]||{date:end,v:0});
+ const seasonDays=nowSeason.length,elapsed=endIndex+1,timeProgress=elapsed/seasonDays,salesCompletion=forecast>0?sold/forecast:0;
+ const last7=avg(actual.slice(Math.max(0,actual.length-7)).map(x=>x.v));
+ const prev7=avg(actual.slice(Math.max(0,actual.length-14),Math.max(0,actual.length-7)).map(x=>x.v));
+ const recentChange=prev7>0?last7/prev7-1:null;
+ const stockRaw=$('#stock').value.trim(),stock=stockRaw===''?null:Math.max(0,Number(stockRaw));
+ let stockout=null,stockoutUnits=0;
+ if(stock!==null){let left=stock;for(const d of future){left-=d.v;if(left<0){stockout=d.date;stockoutUnits=-left;break}}}
+ const slowLimit=Number($('#slow').value)/100;
+ const stageShare=lastTotal?sum(last.slice(0,endIndex+1))/lastTotal:0;
+ let stage=stageShare<.2?'预热/启动期':stageShare<.6?'增长期':stageShare<.85?'高峰销售期':'尾季/回落期';
+ const demandFuture=future,demandRemaining=remaining,demandForecast=forecast;
+ const planScale=(stock===null||stock===undefined)?1:Math.min(1,Math.max(0,stock)/Math.max(1,demandRemaining));
+ const remainingDays=Math.max(0,seasonDays-elapsed);
+ const currentDailyAvg=last7;
+ const targetDailyAvg=(stock!==null&&remainingDays>0)?stock/remainingDays:null;
+ const targetScale=(stock!==null&&demandRemaining>0)?stock/demandRemaining:null;
+ const planFuture=demandFuture.map(x=>({...x,v:x.v*planScale}));
+ const planRemaining=sum(planFuture),planForecast=sold+planRemaining;
+ const result={year,start,end,dataEnd,endIndex,last,lastRaw,comparable,nowSeason,actual,future:planFuture,demandFuture,sold,lastTotal,lastToDate,
+  remaining:planRemaining,forecast:planForecast,demandRemaining,demandForecast,planScale,remainingDays,currentDailyAvg,targetDailyAvg,targetScale,
+  yoy,trendFactor,raw,ratios,peak,last7,prev7,recentChange,timeProgress,salesCompletion,stock,stockout,stockoutUnits,slowLimit,stage,seasonDays,smoothLevel};
+ state.result=result;render(result);
+}
+function render(r){
+ $('#dashboard').classList.add('show');$('#emptyState').style.display='none';$('#exportBtn').disabled=false;
+ const toDateYoY=r.lastToDate>0?r.sold/r.lastToDate-1:null;
+ const lastProgress=r.lastTotal>0?r.lastToDate/r.lastTotal:0;
+ const thisProgress=r.forecast>0?r.sold/r.forecast:0;
+ $('#vSold').textContent=fmt(r.sold);$('#dSold').textContent=`数据截止 ${dateText(r.dataEnd)}，共 ${r.endIndex+1} 个季节自然日`;
+ $('#vLastSold').textContent=fmt(r.lastToDate);$('#dLastSold').textContent=`去年同期：${dateText(new Date(r.dataEnd.getFullYear()-1,r.dataEnd.getMonth(),r.dataEnd.getDate()))}`;
+ $('#vToDateYoY').textContent=toDateYoY===null?'—':(toDateYoY>=0?'+':'')+pct(toDateYoY);$('#vToDateYoY').style.color=toDateYoY===null?'':toDateYoY>=0?'#15803d':'#dc2626';
+ $('#vThisProgress').textContent=pct(thisProgress);$('#vLastProgress').textContent=pct(lastProgress);
+ $('#vForecast').textContent=fmt(r.forecast);
+ $('#dForecast').textContent=(r.planScale<1
+   ? `受库存约束 · 剩余可售 ${fmt(r.remaining)} 件；需求 ${fmt(r.demandRemaining)} 件`
+   : `预计剩余销量 ${fmt(r.remaining)} 件；去年全季 ${fmt(r.lastTotal)} 件`);
+ $('#thisProgressLabel').textContent=pct(thisProgress);$('#thisProgressBar').style.width=Math.min(100,thisProgress*100)+'%';$('#thisProgressHint').textContent=`今年已售 ${fmt(r.sold)} / 预计全季 ${fmt(r.forecast)} 件`;
+ $('#lastProgressLabel').textContent=pct(lastProgress);$('#lastProgressBar').style.width=Math.min(100,lastProgress*100)+'%';$('#lastProgressHint').textContent=`去年同期已售 ${fmt(r.lastToDate)} / 去年全季 ${fmt(r.lastTotal)} 件`;
+ const progressDiff=thisProgress-lastProgress;
+ $('#paceText').textContent=`截至 ${dateText(r.dataEnd)}：今年累计销售 ${fmt(r.sold)} 件，去年同期累计 ${fmt(r.lastToDate)} 件，累计同比 ${toDateYoY===null?'无法计算':(toDateYoY>=0?'增长 ':'下降 ')+pct(Math.abs(toDateYoY))}。今年销售进度 ${pct(thisProgress)}，去年同期销售进度 ${pct(lastProgress)}，进度差 ${progressDiff>=0?'+':''}${pct(progressDiff)}。注意：今年进度分母为今年模型预计全季销量，去年进度分母为去年实际全季销量。`;
+ const vals=r.lastRaw.map(x=>x.v);
+ let lastNZ=-1;vals.forEach((v,k)=>{if(v>0)lastNZ=k});
+ if(lastNZ<0)lastNZ=0;
+ const lastCoverEnd=r.lastRaw[lastNZ]?r.lastRaw[lastNZ].k:null;
+ const roll=vals.map((_,k)=>k<6?null:avg(vals.slice(k-6,k+1)));
+ let peakIdx=0,peakRoll=0;
+ roll.forEach((v,k)=>{if(v!==null&&k<=lastNZ&&v>peakRoll){peakRoll=v;peakIdx=k}});
+ let declineIndex=-1;
+ if(lastNZ>=peakIdx+3){
+   for(let k=peakIdx+1;k<=lastNZ-3;k++){
+     const a=roll[k],b=roll[k+3];
+     if(a!==null&&b!==null&&a>0&&b<=a*0.7){declineIndex=k;break}
+   }
+   if(declineIndex<0){
+     for(let k=peakIdx+1;k<=lastNZ;k++){
+       if(roll[k]!==null&&roll[k]<=peakRoll*0.6){declineIndex=k;break}
+     }
+   }
+ }
+ const noDecline=declineIndex<0;
+ const declineDate=noDecline?null:r.nowSeason[declineIndex].date;
+ const declineIdxSafe=noDecline?lastNZ:declineIndex;
+ let demandToDecline=0;for(let i=r.endIndex+1;i<=declineIdxSafe;i++)demandToDecline+=(r.comparable[i]?r.comparable[i].refValue:0)*r.trendFactor;
+ const demandSeasonLeft=(r.demandRemaining!==undefined?r.demandRemaining:r.remaining);
+ let selloutDate=null,inventoryLeftAtDecline=null,inventoryLeftSeason=null,shortage=0;
+ if(r.stock!==null){let left=r.stock;for(let i=r.endIndex+1;i<r.nowSeason.length;i++){const dv=(r.comparable[i]?r.comparable[i].refValue:0)*r.trendFactor;left-=dv;if(left<=0){selloutDate=r.nowSeason[i].date;break}}inventoryLeftAtDecline=Math.max(0,r.stock-demandToDecline);inventoryLeftSeason=Math.max(0,r.stock-demandSeasonLeft);shortage=Math.max(0,demandSeasonLeft-r.stock)}
+ r.declineDate=declineDate;r.noDecline=noDecline;r.lastCoverEnd=lastCoverEnd;r.peakDate=r.lastRaw[peakIdx]?r.lastRaw[peakIdx].k:null;r.inventoryLeftAtDecline=inventoryLeftAtDecline;r.inventoryLeftSeason=inventoryLeftSeason;r.shortage=shortage;r.selloutDate=selloutDate;r.demandToDecline=demandToDecline;
+  const lastCumAtDecline=r.comparable.slice(0,declineIndex+1).reduce((a,x)=>a+(x?x.refValue:0),0);
+  const lastProgAtDecline=r.lastTotal>0?lastCumAtDecline/r.lastTotal:null;
+  const lastLeftAtDecline=r.lastTotal-lastCumAtDecline;
+  let thisFutureToDecline=0;
+  if(declineIndex>r.endIndex){
+    for(let i=r.endIndex+1;i<=declineIndex;i++) thisFutureToDecline+=(r.comparable[i]?r.comparable[i].refValue:0)*r.trendFactor;
+  }
+  const thisCumAtDecline=r.sold+thisFutureToDecline;
+  const thisProgAtDecline=r.demandForecast>0?thisCumAtDecline/r.demandForecast:null;
+  const thisLeftAtDecline=r.demandForecast-thisCumAtDecline;
+  const stockAtDecline=(r.stock===null||r.stock===undefined)?null:Math.max(0,r.stock-thisFutureToDecline);
+  const declineLastYear=declineDate&&r.comparable[declineIndex]?r.comparable[declineIndex].refDate:null;
+  const cmpTable=`<div class="cmpWrap"><table class="cmp"><thead><tr><th>回落节点对比</th><th class="num">去年同期</th><th class="num">今年</th></tr></thead><tbody>
+    <tr><td>回落节点日期</td><td class="num">${declineLastYear?dateText(declineLastYear):'未出现回落'}</td><td class="num">${declineDate?dateText(declineDate):'未出现回落'}</td></tr>
+    <tr><td>截至节点累计销量</td><td class="num">${fmt(lastCumAtDecline)}</td><td class="num">${fmt(thisCumAtDecline)}</td></tr>
+    <tr><td>节点时销售进度</td><td class="num">${lastProgAtDecline===null?'—':pct(lastProgAtDecline)}</td><td class="num">${thisProgAtDecline===null?'—':pct(thisProgAtDecline)}</td></tr>
+    <tr><td>节点之后还能卖</td><td class="num">${fmt(lastLeftAtDecline)}</td><td class="num">${fmt(thisLeftAtDecline)}</td></tr>
+    <tr><td>节点时点库存剩余</td><td class="num muted">无去年库存数据</td><td class="num">${stockAtDecline===null?'未填库存':fmt(stockAtDecline)}</td></tr>
+  </tbody></table></div>`;
+ if(r.stock===null){$('#inventorySummary').innerHTML=cmpTable+'<div style="margin-top:12px;font-size:12px;line-height:1.9">尚未填写当前 FBA 可售库存，因此无法计算季末剩余/缺口与卖完日期。<br><b>需要填写：</b>当前品类全部在售 SKU 的 FBA 可售库存合计。</div>'}
+ else {
+  const consumptionPct=r.stock>0?demandSeasonLeft/r.stock:0;
+  const daysLeft=Math.max(1,r.seasonDays-(r.endIndex+1));
+  const leftoverRatio=r.stock>0?inventoryLeftSeason/r.stock:0;
+  const extraPerDay=inventoryLeftSeason>0?inventoryLeftSeason/daysLeft:0;
+  const shortageRatio=demandSeasonLeft>0?shortage/demandSeasonLeft:0;
+  let inventoryDecision='';
+  if(shortage>0){
+    inventoryDecision=`<b style="color:#b91c1c">预计库存缺口 ${fmt(shortage)} 件（占剩余需求 ${pct(shortageRatio)}）。</b> 按需求推算预计 ${selloutDate?dateText(selloutDate):'季末前'} 卖完。`+
+      (shortageRatio>=.25
+        ? `缺口较大，优先评估补货或海外仓调拨；无法补货时，从 ${dateText(selloutDate||r.dataEnd)} 起分阶段提价、收缩低效广告，把销量留给高利润订单。`
+        : `缺口可控，建议优先保障高利润 SKU，适当降低折扣力度，避免提前售罄。`);
+  } else if(inventoryLeftSeason>0){
+    inventoryDecision=`<b style="color:${leftoverRatio>=.4?'#b91c1c':leftoverRatio>=.2?'#92400e':'#0f172a'}">预计季末剩余 ${fmt(inventoryLeftSeason)} 件（占当前库存 ${pct(leftoverRatio)}）。</b> ${declineIndex>r.endIndex?`到去年回落节点（${declineDate?dateText(declineDate):'去年数据末端'}）预计还剩 ${fmt(inventoryLeftAtDecline)} 件。`:`去年同期回落节点（${dateText(declineDate)}）已经过去，当前库存即为剩余库存。`}`+
+      (leftoverRatio>=.4
+        ? `属于严重过剩：应立即停止补货，启动清货（阶梯折扣、优惠券、捆绑、站外投放），剩余 ${daysLeft} 天平均每天需多消化 ${fmt(extraPerDay)} 件，否则季末只能低价甩。`
+        : leftoverRatio>=.2
+        ? `属于明显过剩：提前 2–3 周启动促销，压降低效广告预算，剩余 ${daysLeft} 天平均每天需多卖 ${fmt(extraPerDay)} 件。`
+        : `属于轻微过剩：控制折扣节奏、暂缓补货即可，剩余 ${daysLeft} 天平均每天多卖 ${fmt(extraPerDay)} 件可基本消化。`);
+  } else {
+    inventoryDecision=`<b style="color:#15803d">按需求推算，库存可覆盖至季末。</b> 预计 ${selloutDate?dateText(selloutDate):'季节结束后'} 卖完，季末剩余约 0 件，未测出缺口。若卖完日期明显早于回落节点，需关注断货窗口。`;
+  }
+  const paceGap=r.targetDailyAvg===null?null:r.targetDailyAvg-r.currentDailyAvg;
+  const paceRatio=(r.currentDailyAvg>0&&r.targetDailyAvg!==null)?r.targetDailyAvg/r.currentDailyAvg:null;
+  let paceClass='paceNeutral',paceTitle='当前销量与库存目标基本匹配',paceAdvice='继续观察近7日日均和实际库存变化。';
+  if(paceGap!==null&&paceGap>r.currentDailyAvg*.1){
+    paceClass='paceUp';paceTitle='需要提升销量，才能在季末消化当前库存';
+    paceAdvice=`建议将日均销量从 ${fmt(r.currentDailyAvg)} 单提升至 ${fmt(r.targetDailyAvg)} 单，每天增加约 ${fmt(paceGap)} 单（提升 ${pct(paceRatio-1)}）。优先通过广告、优惠券、价格、转化率和活动资源提升销量，并按周复盘。`;
+  }else if(paceGap!==null&&paceGap< -r.currentDailyAvg*.1){
+    paceClass='paceDown';paceTitle='当前销售速度偏快，注意提前售罄';
+    paceAdvice=`按库存均匀消化目标，日均约 ${fmt(r.targetDailyAvg)} 单；当前近7日日均 ${fmt(r.currentDailyAvg)} 单，高出约 ${fmt(-paceGap)} 单/天（高出 ${pct(1-paceRatio)}）。如需保证库存覆盖整个销售季，应控制促销强度并关注高峰日库存。`;
+  }else if(paceGap!==null){
+    paceTitle='当前销量与季末库存目标接近';
+    paceAdvice=`当前近7日日均 ${fmt(r.currentDailyAvg)} 单，季末清仓目标约 ${fmt(r.targetDailyAvg)} 单/天，差距在 10% 以内。`;
+  }
+  const paceAdviceHtml=r.targetDailyAvg===null
+   ? '<div class="paceCard paceNeutral"><b>无法计算季末清仓目标</b><div>剩余销售天数为 0，请检查销售季结束日期。</div></div>'
+   : `<div class="paceCard ${paceClass}"><div class="paceHead"><b>${paceTitle}</b><span>目标 ${fmt(r.targetDailyAvg)} 单/天</span></div><div class="paceStats"><div><strong>${fmt(r.currentDailyAvg)}</strong><small>近7日日均</small></div><div><strong>${fmt(r.targetDailyAvg)}</strong><small>季末清仓目标日均</small></div><div><strong>${paceGap>=0?'+':''}${fmt(paceGap)}</strong><small>每日需调整</small></div></div><p>${paceAdvice}</p><small class="paceFoot">计算方式：当前 FBA 可售库存 ÷ 剩余自然日；图中目标曲线按预测的星期/活动日结构分配，不是要求每天销量完全相同。</small></div>`;
+  $('#inventorySummary').innerHTML=`${paceAdviceHtml}<div class="progressPanel"><div class="progressItem"><div class="top"><span>剩余需求 ÷ 当前库存（预计消耗比例）</span><b>${pct(consumptionPct)}</b></div><div class="track"><div class="fill orange" style="width:${Math.min(100,consumptionPct*100)}%"></div></div><div class="progressHint">当前可售库存 ${fmt(r.stock)} 件；剩余季节预测需求 ${fmt(demandSeasonLeft)} 件</div></div><div class="progressItem"><div class="top"><span>预计季节回落节点</span><b>${declineDate?dateText(declineDate):'去年数据未出现回落'}</b></div><div class="track"><div class="fill" style="width:${Math.min(100,(declineIndex+1)/r.seasonDays*100)}%"></div></div><div class="progressHint">去年峰值 ${r.peakDate||'—'}（7日均值）；判定：峰值后 3 天跌幅 ≥30%（或跌破峰值 60%）；去年数据覆盖至 ${r.lastCoverEnd||'—'}</div></div></div>${cmpTable}<div style="margin-top:12px;font-size:12px;line-height:1.9">${inventoryDecision}<br><b>库存测算口径：</b>从当前可售库存出发，逐日扣减未来预测销量；不含未来补货、在途库存和不可售库存。季节回落节点是按去年曲线推定的参考日期，不等同于销量归零日期。</div>`;
+ }
+ const alerts=[];
+ const forecastRatio=r.lastTotal>0?r.forecast/r.lastTotal:null;r.forecastRatio=forecastRatio;
+ if(forecastRatio!==null&&forecastRatio<r.slowLimit)alerts.push({name:'季末销量低于去年',level:forecastRatio<r.slowLimit-.1?'red':'amber',tag:'需要干预',body:`预计全季 ${fmt(r.forecast)} 件，为去年 ${pct(forecastRatio)}。优先检查曝光、转化、价格、广告和活动安排。`});
+ else alerts.push({name:'季末销量预测',level:'green',tag:'当前正常',body:`预计全季为去年 ${forecastRatio===null?'—':pct(forecastRatio)}，未触发销量偏低阈值。`});
+ if(r.stock===null)alerts.push({name:'库存风险判断',level:'amber',tag:'缺少库存',body:'填入当前FBA可售库存后，才能计算预计卖完时间、缺口或季末剩余。'});
+ else if(r.shortage>0)alerts.push({name:'断货风险',level:'red',tag:'预计缺口',body:`预计 ${r.selloutDate?dateText(r.selloutDate):'季末前'} 卖完，季节需求缺口约 ${fmt(r.shortage)} 件。`});
+ else if(r.inventoryLeftSeason>0){
+  const ratio=r.stock>0?r.inventoryLeftSeason/r.stock:0;
+  const dl=Math.max(1,r.seasonDays-(r.endIndex+1));
+  const per=Math.round(r.inventoryLeftSeason/dl);
+  const tag=ratio>=.4?'严重过剩':ratio>=.2?'明显过剩':'轻微过剩';
+  const lvl=ratio>=.4?'red':'amber';
+  const body=ratio>=.4
+    ? `季末预计剩余 ${fmt(r.inventoryLeftSeason)} 件（占库存 ${pct(ratio)}）。建议立即停补货并启动清货，剩余 ${dl} 天每天需多消化 ${fmt(per)} 件。`
+    : ratio>=.2
+    ? `季末预计剩余 ${fmt(r.inventoryLeftSeason)} 件（占库存 ${pct(ratio)}）。建议提前 2–3 周促销，每天需多卖 ${fmt(per)} 件。`
+    : `季末预计剩余 ${fmt(r.inventoryLeftSeason)} 件（占库存 ${pct(ratio)}）。少量剩余，控制折扣即可消化。`;
+  alerts.push({name:'季末库存风险',level:lvl,tag,body});
+}
+ else alerts.push({name:'库存风险',level:'green',tag:'基本匹配',body:'按当前趋势，库存预计可覆盖本季需求。'});
+ if(r.recentChange!==null&&r.recentChange<-.15)alerts.push({name:'近期日销下滑',level:r.recentChange<-.25?'red':'amber',tag:'关注变化',body:`近7日日均 ${fmt(r.last7)} 件，较前7日下降 ${pct(-r.recentChange)}。请确认是季节性回落还是经营异常。`});
+ else alerts.push({name:'近期销售趋势',level:'green',tag:'相对稳定',body:r.recentChange===null?'前7日数据不足，暂不能比较。':`近7日日均较前7日${r.recentChange>=0?'增长':'下降'} ${pct(Math.abs(r.recentChange))}。`});
+ let vLevel='green',vIcon='✅',vTitle='整体健康',vDesc='销量与库存均未触发风险阈值，按当前节奏推进即可。';
+ const leftRatio=(r.stock&&r.stock>0)?(r.inventoryLeftSeason||0)/r.stock:0;
+ if(r.stock===null||r.stock===undefined){
+   vLevel='amber';vIcon='📦';vTitle='缺少库存数据，无法判断季末结果';
+   vDesc='填入当前 FBA 可售库存后，才能给出季末剩余/缺口与清货或补货建议。';
+ } else if(r.shortage>0){
+   vLevel='red';vIcon='🚨';vTitle='库存不足，存在断货风险';
+   vDesc=`需求缺口约 ${fmt(r.shortage)} 件，预计 ${r.selloutDate?dateText(r.selloutDate):'季末前'} 卖完。优先补货；无法补货则从断货前 2 周开始提价控速，把货留给高利润订单。`;
+ } else if(leftRatio>=.4){
+   vLevel='red';vIcon='⚠️';vTitle='库存严重过剩，需要立即清货';
+   vDesc=`季末预计剩余 ${fmt(r.inventoryLeftSeason)} 件（占库存 ${pct(leftRatio)}）。停止补货，启动阶梯折扣/优惠券/捆绑/站外，剩余 ${Math.max(1,r.seasonDays-(r.endIndex+1))} 天每天需多消化 ${fmt(Math.round(r.inventoryLeftSeason/Math.max(1,r.seasonDays-(r.endIndex+1))))} 件。`;
+ } else if(leftRatio>=.2){
+   vLevel='amber';vIcon='📉';vTitle='库存明显过剩，建议提前促销';
+   vDesc=`季末预计剩余 ${fmt(r.inventoryLeftSeason)} 件（占库存 ${pct(leftRatio)}）。提前 2–3 周加折扣、压降低效广告，剩余 ${Math.max(1,r.seasonDays-(r.endIndex+1))} 天每天需多卖 ${fmt(Math.round(r.inventoryLeftSeason/Math.max(1,r.seasonDays-(r.endIndex+1))))} 件。`;
+ } else if(r.forecastRatio!==undefined&&r.forecastRatio!==null&&r.forecastRatio<r.slowLimit){
+   vLevel='amber';vIcon='📉';vTitle='季末销量不及去年';
+   vDesc=`预计全季 ${fmt(r.forecast)} 件，为去年 ${pct(r.forecastRatio)}。优先排查曝光、转化、价格与广告。`;
+ }
+ const verdictHtml=`<div class="verdict ${vLevel}">
+   <div class="vIcon">${vIcon}</div>
+   <div class="vBody"><div class="vTitle">${vTitle}</div><div class="vDesc">${vDesc}</div></div>
+   <div class="vNums">
+     <div class="vNum"><b>${fmt(r.forecast)}</b><span>预计全季销量</span></div>
+     <div class="vNum"><b>${r.stock===null||r.stock===undefined?'—':fmt(r.stock)}</b><span>当前可售库存</span></div>
+     <div class="vNum"><b>${r.inventoryLeftSeason===null?'—':fmt(r.inventoryLeftSeason)}</b><span>季末预计剩余</span></div>
+   </div></div>`;
+ $('#alerts').innerHTML=verdictHtml+alerts.map(a=>`<div class="alert ${a.level}"><div class="head">${a.name}<span class="pill ${a.level}">${a.tag}</span></div><p>${a.body}</p></div>`).join('');
+ const labels=r.nowSeason.map(x=>x.k);
+ const dailyLY=r.comparable.map(x=>x.refValue),dailyCur=r.nowSeason.map((x,i)=>i<=r.endIndex?x.v:null);
+ const dailyDemand=r.nowSeason.map((x,i)=>i<=r.endIndex?null:r.comparable[i].refValue*r.trendFactor);
+ const dailyTarget=r.nowSeason.map((x,i)=>{if(i<=r.endIndex||r.stock===null||r.stock===undefined)return null;const base=dailyDemand[i];return r.targetScale!==null&&Number.isFinite(r.targetScale)?base*r.targetScale:(r.remainingDays>0?r.targetDailyAvg:null)});
+ const dailyFc=dailyDemand.map(v=>v===null?null:v*(r.planScale===undefined?1:r.planScale));
+ const series=[
+  {values:dailyLY,color:'#A1A1AA',name:'去年同期日销（星期/活动对齐）',width:2},
+  {values:dailyCur,color:'#38BDF8',name:'今年实际日销',width:2.8},
+  {values:dailyDemand,color:'#F59E0B',name:'需求预测（不受库存约束）',dash:'7 5',width:2.2},
+  {values:dailyTarget,color:'#34D399',name:'库存清仓目标日销',width:3}
+ ];
+ if(r.stock!==null&&r.stock!==undefined&&r.planScale<1)series.push({values:dailyFc,color:'#C084FC',name:'库存约束规划日销',dash:'3 4',width:2});
+
+ renderChart('dailyChart',series,labels,{w:1180,h:340,l:56});
+ $('#phaseSummary').innerHTML=`<b>当前数据截止：</b>${dateText(r.dataEnd)}<br><b>去年同期累计：</b>${fmt(r.lastToDate)} 件；今年累计 ${fmt(r.sold)} 件。<br><b>累计同比：</b>${toDateYoY===null?'无可比基数':(toDateYoY>=0?'增长 ':'下降 ')+pct(Math.abs(toDateYoY))}。<br><b>销售阶段：</b>${r.stage}（按去年季节累计曲线的位置判断）。<br><b>去年同期回落参考日：</b>${dateText(declineDate)}。`;
+ $('#formulaSummary').innerHTML=`<b>今年销售进度：</b>今年累计实际销量 ÷ 今年预计全季销量。<br><b>去年同期销售进度：</b>去年截至相同季节日累计销量 ÷ 去年全季实际销量。<br><b>累计同比：</b>今年累计实际销量 ÷ 去年按相同星期对齐（黑五/网一按活动日期对齐）的累计销量 −1。<br><b>剩余预测：</b>去年相同星期/活动相对日销量 × 趋势系数；趋势系数由累计同比、近7/14/28日同比加权得到。平滑仅在相邻周的相同星期之间进行，保留周二、周三等日销差异。<br><b>库存判断：</b>当前可售库存逐日扣减剩余预测需求，输出预计卖完日、季节回落节点库存及季末缺口/剩余。另计算清仓目标日均 = 当前FBA可售库存 ÷ 剩余自然日；以近7日日均为当前速度，输出每日需要提升/降低的销量，并按需求预测的星期/活动日结构绘制目标曲线。`;
+ const weeks=[];let wStart=0;while(wStart<r.nowSeason.length){let wEnd=Math.min(wStart+6,r.nowSeason.length-1),a=0,p=0,l=0;for(let i=wStart;i<=wEnd;i++){l+=r.comparable[i].refValue;if(i<=r.endIndex)a+=r.nowSeason[i].v;else p+=r.comparable[i].refValue*r.trendFactor}weeks.push([`${r.nowSeason[wStart].k} 至 ${r.nowSeason[wEnd].k}`,fmt(l),fmt(a),fmt(p),fmt(a+p)]);wStart=wEnd+1}
+ $('#weeklyTable').innerHTML=table(['日期区间','去年同期销量','今年实际销量','今年预测销量','今年周合计/预计'],weeks);
+ const nw=weeks.find(w=>w[4]!=='0'&&w[2].replace(/,/g,'')==='0');
+ $('#hlWeek').innerHTML=nw?`${nw[4]}<small>下周预计</small>`:`${fmt(r.forecast)}<small>全季预测</small>`;
+ $('#hlProg').innerHTML=`${pct(thisProgress)}<small>今年进度</small>`;
+ $('#hlStock').innerHTML=(r.shortage>0)?`<span style="color:#b91c1c">${fmt(r.shortage)}</span><small>件缺口</small>`
+   :(r.stock===null||r.stock===undefined)?'<small>未填库存</small>'
+   :`<span style="color:${(r.inventoryLeftSeason/r.stock)>=.4?'#b91c1c':'#0f172a'}">${fmt(r.inventoryLeftSeason)}</span><small>季末剩余</small>`;
+ const diffs=r.nowSeason.map((x,i)=>({i,date:x.k,last:r.comparable[i].refValue,actual:i<=r.endIndex?x.v:null,forecast:i>r.endIndex?r.comparable[i].refValue*r.trendFactor:null,diff:i<=r.endIndex?x.v-r.comparable[i].refValue:null})).filter(x=>x.i<=r.endIndex&&x.last>0).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)).slice(0,8);
+ const focus=diffs.map(x=>[x.date,`${dateText(r.comparable[x.i].refDate)}（${r.comparable[x.i].alignType}）`,fmt(x.last),fmt(x.actual),`${x.diff>=0?'+':''}${fmt(x.diff)}`,`${x.diff>=0?'高于':'低于'}去年 ${pct(Math.abs(x.diff)/x.last)}`]);
+ const peaks=r.future.map(x=>({date:dateText(x.date),v:x.v})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>[x.date,'—','预测 '+fmt(x.v),'—','未来高销量日，关注库存消耗']);
+ $('#dailyTable').innerHTML=table(['今年日期','去年对照日期/方式','去年对照日销','今年实际/预测','销量差异','运营关注点'],[...focus,...peaks.map(x=>[x.date,'按星期/活动日对齐','—','预测 '+fmt(x.v),'—','未来高销量日，关注库存消耗'])]);
+ if(focus.length){const f0=focus[0];$('#hlDaily').innerHTML=`<span style="color:#b91c1c">${String(f0[0]).slice(5)}</span><small>最大差异 ${f0[4]}</small>`;}
+}
+function download(name,content,type='text/csv;charset=utf-8'){
+ const blob=new Blob(['\uFEFF'+content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+$('#lastFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{state.last=await readFile(f,Number($('#year').value)-1);$('#lastStatus').textContent=`已读取 ${f.name} · ${state.last.length.toLocaleString()} 行`;$('#lastStatus').className='fileStatus ok';$('#upLast').classList.add('ready')}catch(err){state.last=null;$('#lastStatus').textContent=err.message;$('#lastStatus').className='fileStatus err'}});
+$('#nowFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{state.now=await readFile(f,Number($('#year').value));$('#nowStatus').textContent=`已读取 ${f.name} · ${state.now.length.toLocaleString()} 行`;$('#nowStatus').className='fileStatus ok';$('#upNow').classList.add('ready')}catch(err){state.now=null;$('#nowStatus').textContent=err.message;$('#nowStatus').className='fileStatus err'}});
+$('#runBtn').addEventListener('click',()=>{try{analyze()}catch(e){console.error(e);alert('计算失败：'+e.message)}});
+[['trend','trendV',v=>v+'%'],['smooth','smoothV',v=>['关闭','低','中','高'][Number(v)]],['growth','growthV',v=>Number(v).toFixed(2)+'×'],['slow','slowV',v=>'低于去年 '+v+'%']].forEach(([id,out,fn])=>$('#'+id).addEventListener('input',e=>{$('#'+out).textContent=fn(e.target.value);if(state.result)analyze()}));
+['year','seasonStart','seasonEnd','stock'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(state.result)analyze()}));
+$('#templateBtn').addEventListener('click',()=>download('品类日销量数据模板.csv','日期,销量,销售额,SKU,产品名称\n2025-10-01,120,2400,SKU001,示例产品\n2025-10-02,135,2700,SKU001,示例产品\n'));
+$('#exportBtn').addEventListener('click',()=>{const r=state.result;if(!r)return;const rows=[['今年日期','去年对照日期','对齐方式','去年对照日销','今年实际日销','今年预测日销','类型'],...r.nowSeason.map((x,i)=>[x.k,dateText(r.comparable[i].refDate),r.comparable[i].alignType,r.comparable[i].refValue,i<=r.endIndex?x.v:'',i>r.endIndex?(r.comparable[i].refValue*r.trendFactor).toFixed(2):'',i<=r.endIndex?'实际':'预测'])];download(`品类销量预测明细_${r.year}.csv`,rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'))});
+
+function renderChart(id, series, labels, opts){
+  const el=document.getElementById(id); if(!el) return;
+  el.innerHTML=chartSVG(series,labels,opts);
+  bindChartHover(el.querySelector('svg'), series, labels);
+}
+function bindChartHover(svg, series, labels){
+  if(!svg) return;
+  const W=Number(svg.dataset.w)||650,H=Number(svg.dataset.h)||235,L=Number(svg.dataset.l)||48,R=12,T=12,B=Number(svg.dataset.b)||28;
+  const N=Math.max(1,series[0].values.length-1);
+  const max=Math.max(1,...series.flatMap(s=>s.values.filter(v=>v!==null&&Number.isFinite(v))));
+  const xOf=i=>L+i*(W-L-R)/N, yOf=v=>H-B-(v/max)*(H-T-B);
+  const box=svg.closest('.chart');
+  let tip=box.querySelector('.chartTip');
+  if(!tip){tip=document.createElement('div');tip.className='chartTip';box.appendChild(tip);}
+  const layer=svg.querySelector('.hlayer');
+  const line=svg.querySelector('.hline');
+  const dots=[...svg.querySelectorAll('.hd')];
+  const fmtV=v=>Math.round(v).toLocaleString('zh-CN');
+  function move(clientX){
+    const r=svg.getBoundingClientRect();
+    const vx=(clientX-r.left)/r.width*W;
+    let i=Math.round((vx-L)/((W-L-R)/N));
+    i=Math.max(0,Math.min(N,i));
+    const px=xOf(i);
+    if(layer) layer.setAttribute('opacity','1');
+    if(line){line.setAttribute('x1',px);line.setAttribute('x2',px);}
+    let rows='';
+    series.forEach((s,k)=>{
+      const v=s.values[i];
+      const dot=dots[k];
+      if(dot){
+        if(v===null||v===undefined||!Number.isFinite(v)){dot.setAttribute('opacity','0');}
+        else{dot.setAttribute('opacity','1');dot.setAttribute('fill',s.color);dot.setAttribute('cx',px);dot.setAttribute('cy',yOf(v));}
+      }
+      if(v!==null&&v!==undefined&&Number.isFinite(v)){
+        rows+=`<div class="r"><span><i style="background:${s.color}"></i>${s.name}</span><span>${fmtV(v)}</span></div>`;
+      }
+    });
+    const lab=labels[i]||'';
+    tip.innerHTML=`<b>${lab}</b>${rows||'<div class="r"><span>无数据</span><span>—</span></div>'}`;
+    tip.style.opacity='1';
+    const scale=r.width/W;
+    let left=px*scale;
+    const tipW=tip.offsetWidth||150;
+    left=Math.max(tipW/2+4,Math.min(r.width-tipW/2-4,left));
+    tip.style.left=left+'px';
+    tip.style.top=(yOf(Math.max(...series.map(s=>Number.isFinite(s.values[i])?s.values[i]:0)))*scale)+'px';
+  }
+  svg.addEventListener('mousemove',e=>move(e.clientX));
+  svg.addEventListener('touchmove',e=>{if(e.touches[0]){move(e.touches[0].clientX);e.preventDefault();}},{passive:false});
+  const hide=()=>{if(layer)layer.setAttribute('opacity','0');tip.style.opacity='0';};
+  svg.addEventListener('mouseleave',hide);
+  svg.addEventListener('touchend',hide);
+}
+
+
+/* ================= 内置样本库 ================= */
+const LS_KEY='seasonal_sample_lib_v1';
+const BUILTIN_SAMPLES=[];
+let SAMPLES=[];
+let activeSample=null;
+
+function loadSamples(){
+  let stored=[];
+  try{stored=JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch(e){stored=[]}
+  const merged=[...BUILTIN_SAMPLES];
+  stored.forEach(x=>{if(!merged.some(y=>y.name===x.name))merged.push(x)});
+  SAMPLES=merged;
+  renderChips();
+}
+let storageOK=true;
+function saveSamples(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(SAMPLES));storageOK=true}
+  catch(e){storageOK=false}
+}
+function renderChips(){
+  const box=document.getElementById('sampleChips'); if(!box)return;
+  if(!SAMPLES.length){
+    box.innerHTML='<div class="chip empty">还没有样本 · 先上传去年数据，再点「存为样本」</div>';
+    return;
+  }
+  box.innerHTML=SAMPLES.map((s,i)=>{
+    const on=activeSample===i?' on':'';
+    return `<div class="chip${on}" data-i="${i}">
+      <span>${s.name}</span><small>${s.rows.length} 天</small>
+      <span class="del" data-del="${i}" title="删除">×</span></div>`;
+  }).join('');
+  box.querySelectorAll('.chip[data-i]').forEach(el=>{
+    el.onclick=ev=>{
+      if(ev.target.dataset.del!==undefined)return;
+      useSample(Number(el.dataset.i));
+    };
+  });
+  box.querySelectorAll('.del').forEach(el=>{
+    el.onclick=ev=>{ev.stopPropagation();const i=Number(el.dataset.del);
+      SAMPLES.splice(i,1);saveSamples();activeSample=null;renderChips();toast('样本已删除');};
+  });
+}
+function useSample(i){
+  const s=SAMPLES[i]; if(!s)return;
+  state.last=s.rows.map(r=>({date:new Date(r[0]),units:Number(r[1]),sales:Number(r[2]||0)}));
+  activeSample=i; renderChips();
+  document.getElementById('upLast').classList.add('ready');
+  const st=document.getElementById('lastStatus');
+  st.className='fileStatus ok';
+  st.textContent=`已载入样本「${s.name}」· ${s.rows.length} 天`;
+  if(s.season){setSeason(s.season)}
+  toast(`已载入「${s.name}」，正在计算…`);
+  if(state.now){try{analyze()}catch(e){}}
+  else toast(`已载入「${s.name}」，请上传今年实际数据`);
+}
+function setSeason(season){
+  const y=Number(document.getElementById('year').value)||new Date().getFullYear();
+  const mmdd=d=>String(d).slice(5);
+  document.getElementById('seasonStart').value=`${y}-${mmdd(season.start)}`;
+  document.getElementById('seasonEnd').value=`${y}-${mmdd(season.end)}`;
+}
+function seasonOfRows(rows){
+  const ds=rows.map(r=>new Date(r[0])).sort((a,b)=>a-b);
+  const f=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return {start:f(ds[0]),end:f(ds[ds.length-1])};
+}
+document.getElementById('saveSample').onclick=()=>{
+  try{
+    if(!state.last||!state.last.length){toast('请先上传去年的日销售数据');return;}
+    const nameEl=document.getElementById('sampleName');
+    const name=(nameEl.value||'').trim()||`样本 ${SAMPLES.length+1}`;
+    const rows=[];
+    for(const r of state.last){
+      const d=(r.date instanceof Date)?r.date:new Date(r.date);
+      if(isNaN(d)) continue;
+      rows.push([d.toISOString().slice(0,10),Number(r.units)||0,Math.round(r.sales||0)]);
+    }
+    if(!rows.length){toast('当前数据没有可保存的日期');return;}
+    const idx=SAMPLES.findIndex(x=>x.name===name);
+    const item={name,season:seasonOfRows(rows),rows};
+    if(idx>=0)SAMPLES[idx]=item;else SAMPLES.push(item);
+    saveSamples();activeSample=SAMPLES.findIndex(x=>x.name===name);renderChips();
+    nameEl.value='';
+    toast(storageOK?`已保存样本「${name}」，下次一键取用`
+                   :`已加入本次会话（当前环境不允许长期保存），请用「导出样本包」留存`);
+  }catch(err){
+    toast('保存失败：'+err.message);
+  }
+};
+document.getElementById('exportSamples').onclick=()=>{
+  if(!SAMPLES.length){toast('还没有样本可导出');return;}
+  const blob=new Blob([JSON.stringify(SAMPLES,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='季节性样本包.json';a.click();toast('样本包已导出');
+};
+document.getElementById('importSamples').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const arr=JSON.parse(await f.text());
+    if(!Array.isArray(arr))throw new Error('格式不对');
+    arr.forEach(x=>{
+      const i=SAMPLES.findIndex(y=>y.name===x.name);
+      if(i>=0)SAMPLES[i]=x;else SAMPLES.push(x);
+    });
+    saveSamples();renderChips();toast(`已导入 ${arr.length} 个样本`);
+  }catch(err){toast('导入失败：'+err.message)}
+};
+function toast(msg){
+  const el=document.getElementById('libStatus');
+  if(!el)return;
+  el.textContent=msg;el.style.color='#9ff0c9';
+  clearTimeout(window.__toastT);
+  window.__toastT=setTimeout(()=>{el.textContent='';},4200);
+}
+loadSamples();
+window.addEventListener('error',function(ev){
+  const el=document.getElementById('libStatus');
+  if(el){el.textContent='脚本错误：'+(ev.message||'未知');el.style.color='#dc2626';}
+});
+
+</script>
+</body>
+</html>
